@@ -54,6 +54,28 @@
         });
     }
 
+    // Each writer card shows the two topics most of their posts are in; a tie goes to the more recent topic.
+    function writerTopics() {
+        document.querySelectorAll('[data-writer-topics]').forEach(function (slot) {
+            var source = slot.parentNode.querySelector('template[data-writer-topics-source]');
+            if (!source) return;
+            var seen = {};
+            var order = [];
+            Array.prototype.forEach.call(source.content.children, function (pill) {
+                var slug = pill.getAttribute('data-slug');
+                if (!seen[slug]) {
+                    seen[slug] = { pill: pill, count: 0 };
+                    order.push(slug);
+                }
+                seen[slug].count += 1;
+            });
+            order.sort(function (a, b) { return seen[b].count - seen[a].count; });
+            order.slice(0, 2).forEach(function (slug) {
+                slot.appendChild(document.importNode(seen[slug].pill, true));
+            });
+        });
+    }
+
     function menu() {
         var header = document.querySelector('[data-header]');
         var button = document.querySelector('[data-menu-toggle]');
@@ -965,6 +987,7 @@
     markCards(document);
     markPost();
     dedupeRelated();
+    writerTopics();
     menu();
     loadMore();
     copyLinks();

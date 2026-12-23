@@ -1,25 +1,24 @@
-{{!-- Needs an author context with count.posts. --}}
+{{!-- Needs an author context with count.posts. No bio or location, so the cards in a row stay one size;
+     both are on the writer's own page. The name's link covers the card; the pills, icons and latest post sit above it.
+     The template holds the topic of each recent post; main.js shows the two that come up most. --}}
 <article class="writer-card">
-    <a class="writer-card-photo" href="{{url}}" tabindex="-1" aria-hidden="true">
-        {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="s"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
-    </a>
-    <div class="writer-card-head">
+    {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="s"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
+    <div class="writer-card-text">
         <h2 class="writer-card-name"><a href="{{url}}">{{name}}</a></h2>
-        {{#if location}}<span class="writer-card-loc">{{location}}</span>{{/if}}
         <span class="writer-card-stats"><b>{{count.posts}}</b> {{#match count.posts 1}}post{{else}}posts{{/match}}{{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}} · since <b>{{date format="YYYY"}}</b>{{/foreach}}{{/get}}</span>
     </div>
-    {{!-- Some bios are only a list of links, which the link pills already cover. --}}
-    {{#if bio}}{{#match bio "~^" "http"}}{{else}}<p class="writer-card-bio">{{bio}}</p>{{/match}}{{/if}}
-    <div class="writer-card-links">
-        {{#if website}}<a class="link-pill" href="{{website}}" rel="me noopener" target="_blank">Website<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if linkedin}}<a class="link-pill" href="{{social_url type="linkedin"}}" rel="me noopener" target="_blank">LinkedIn<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if twitter}}<a class="link-pill" href="{{social_url type="twitter"}}" rel="me noopener" target="_blank">X (Twitter)<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if instagram}}<a class="link-pill" href="{{social_url type="instagram"}}" rel="me noopener" target="_blank">Instagram<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if bluesky}}<a class="link-pill" href="{{social_url type="bluesky"}}" rel="me noopener" target="_blank">Bluesky<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if youtube}}<a class="link-pill" href="{{social_url type="youtube"}}" rel="me noopener" target="_blank">YouTube<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if facebook}}<a class="link-pill" href="{{social_url type="facebook"}}" rel="me noopener" target="_blank">Facebook<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if threads}}<a class="link-pill" href="{{social_url type="threads"}}" rel="me noopener" target="_blank">Threads<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if mastodon}}<a class="link-pill" href="{{social_url type="mastodon"}}" rel="me noopener" target="_blank">Mastodon<span aria-hidden="true">↗</span></a>{{/if}}
-        {{#if tiktok}}<a class="link-pill" href="{{social_url type="tiktok"}}" rel="me noopener" target="_blank">TikTok<span aria-hidden="true">↗</span></a>{{/if}}
-    </div>
+    <div class="writer-card-topics" data-writer-topics></div>
+    {{> social-icons}}
+    {{#get "posts" filter="authors:{{slug}}" include="tags" limit="100" as |posts|}}
+        {{#foreach posts limit="1"}}
+            <a class="writer-card-latest" href="{{url}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}}>
+                {{#if feature_image}}<img class="writer-card-latest-cover" src="{{img_url feature_image size="xs"}}" alt="" loading="lazy">{{else}}<span class="writer-card-latest-cover"></span>{{/if}}
+                <span class="writer-card-latest-text">
+                    <span class="writer-card-latest-title"{{#foreach tags}}{{#match slug "malayalam"}} lang="ml"{{/match}}{{/foreach}}>{{title}}</span>
+                    <span class="writer-card-latest-date">Latest · <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time></span>
+                </span>
+            </a>
+        {{/foreach}}
+        <template data-writer-topics-source>{{#foreach posts}}{{#primary_tag}}<a class="pill" href="{{url}}" data-slug="{{slug}}"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}>{{name}}</a>{{/primary_tag}}{{/foreach}}</template>
+    {{/get}}
 </article>

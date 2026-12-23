@@ -24,6 +24,7 @@ Shared pieces (header, footer, cards, icons, fonts, the Subscribe and Sign in po
 - **Projects, Tutorials and Malayalam** (slugs `project`, `tutorials`, `malayalam`) are labels, not topics: they cut across topics and are never a post's first tag. The Topics page lists them separately under "More ways to browse".
 - **Malayalam posts** are the ones tagged Malayalam. An untagged post whose title is in Malayalam script counts too. They get a "മലയാളം" pill and the Noto Sans Malayalam font for their Malayalam text; a title or excerpt in English keeps the English type.
 - **The Writers and Topics pages** build their lists from Ghost's writers and tags. The page's own body is not shown; its title and excerpt are the heading and intro.
+- **Writer cards** on the Writers page show the photo, the number of posts, the year of the first post, the two topics most of their posts are in, the profile icons and their latest post. The bio and location are on the writer's own page.
 - **Series:** an internal tag whose name starts with `#series-` (for example `#series-cuda`) links the parts of a series. Each part lists the others under "More in this series", in publishing order.
 - **More in a topic,** below each post, shows the 4 posts published just before and after it in its topic, so neighbouring posts show different sets. Parts already listed under the series are left out.
 - **Writers and topics with no posts** are left out of those lists.
