@@ -517,6 +517,17 @@
         });
     }
 
+    // Back to top glides up instead of jumping, and keeps #top out of the address bar.
+    function backToTop() {
+        var link = document.querySelector('.footer-top');
+        if (!link) return;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+        });
+    }
+
     fillInitials(document);
     markCards(document);
     markPost();
@@ -526,4 +537,5 @@
     lightbox();
     codeBlocks();
     membersModal();
+    backToTop();
 })();
