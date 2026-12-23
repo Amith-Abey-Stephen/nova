@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{meta_title}}</title>
+    {{!-- On error pages Ghost's title is only the site's name. --}}
+    <title>{{#if statusCode}}{{#match statusCode 404}}Page not found{{else}}Something went wrong{{/match}} - {{@site.title}}{{else}}{{meta_title}}{{/if}}</title>
     {{!-- Picks light or dark before anything paints, so dark-mode readers never see a white flash.
          A choice made with the header button wins; otherwise the device's setting decides. --}}
     <script>
