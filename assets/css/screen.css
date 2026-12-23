@@ -1595,11 +1595,18 @@ html:has(.members-modal[open]) { overflow: hidden; }
     background: #F7F7F5;
 }
 
+/* The name and description fill the left; the link columns sit together on the right, however many there are. */
 .footer-main {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-    gap: 40px;
+    display: flex;
+    gap: 64px;
     padding-block: 48px 40px;
+}
+
+.footer-about { flex: 1 1 auto; min-width: 0; }
+.footer-col { flex: none; min-width: 120px; }
+
+@media (min-width: 760px) and (max-width: 1099px) {
+    .footer-main { gap: 32px; }
 }
 
 .footer-about p {
@@ -1808,7 +1815,7 @@ html:has(.members-modal[open]) { overflow: hidden; }
     .subscribe-row button { padding: 14px; border-radius: 8px; }
 
     .site-footer { margin-top: 48px; }
-    .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-block: 36px 28px; }
+    .footer-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-block: 36px 28px; }
     .footer-about { grid-column: 1 / -1; }
     .footer-bottom { padding-block: 16px 28px; }
 }
