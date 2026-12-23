@@ -320,6 +320,9 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
     font-weight: 600;
 }
 
+/* Padding widens the touch area; the negative margin keeps the layout where it was. */
+.header-link { padding-block: 8px; margin-block: -8px; }
+
 .icon-btn {
     display: inline-flex;
     align-items: center;
@@ -1911,7 +1914,7 @@ html:has(.search-modal[open]) { overflow: hidden; }
     font-weight: 500;
 }
 
-.footer-col .nav a { display: inline-flex; align-items: center; gap: 9px; color: var(--text); }
+.footer-col .nav a { display: inline-flex; align-items: center; gap: 9px; margin-block: -4px; padding-block: 4px; color: var(--text); }
 .footer-col .nav a:hover { color: var(--muted); }
 .footer-col .nav svg { width: 16px; height: 16px; }
 .footer-follow:not(:has(a)) { display: none; }
