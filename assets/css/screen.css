@@ -477,7 +477,7 @@ html:not([data-theme]) .theme-btn { display: none; }
     border-radius: 999px;
     background: var(--ink);
     color: var(--bg);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.2;
     font-weight: 700;
 }
@@ -917,7 +917,6 @@ html:not([data-theme]) .theme-btn { display: none; }
 }
 
 .writer-box-body { flex: 1; min-width: 0; }
-.writer-box .label { font-size: 11px; }
 
 .writer-box-name {
     display: block;
@@ -1443,7 +1442,7 @@ html:not([data-theme]) .theme-btn { display: none; }
     border-top: 1px solid var(--line-soft);
 }
 
-.topic-latest .label { flex-shrink: 0; font-size: 11px; }
+.topic-latest .label { flex-shrink: 0; }
 
 .topic-latest-title {
     overflow: hidden;
@@ -1978,7 +1977,7 @@ html:has(.search-modal[open]) { overflow: hidden; }
 
     .top { padding-top: 16px; }
     .card--lead .card-cover { aspect-ratio: 1 / 1; }
-    .card--lead .card-meta .label { color: var(--ink); font-size: 11px; }
+    .card--lead .card-meta .label { color: var(--ink); }
 
     .top-rows { gap: 12px; margin-top: 12px; }
     .card--side .card-link { display: grid; grid-template-columns: 112px minmax(0, 1fr); border-radius: 12px; }
