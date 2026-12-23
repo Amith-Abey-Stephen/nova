@@ -26,7 +26,7 @@ Shared pieces (header, footer, cards, icons, the Subscribe and Sign in popup) ar
 - **Writers and topics with no posts** are left out of those lists.
 - **A writer's bio** is hidden if it starts with a link, so a list of URLs never shows as a bio. Website and social profiles from the writer's Ghost profile appear as icon buttons.
 - **Quotes** come in Ghost's two styles. A plain quote has a blue line on its left. The alternative style (press the editor's quote button twice) is a large centred pull quote.
-- **Images and galleries** in a post open full screen on click. A gallery pages through its own images, with arrows, the keyboard or a swipe.
+- **Images and galleries** in a post open full screen on click. A gallery pages through its own images, with arrows, the keyboard or a swipe. Click, double-tap or pinch to zoom in, and drag to look around.
 - **Code blocks** get a bar showing the language, if the writer set one, and a Copy button.
 - **Fonts** are Red Hat Display for headings, Red Hat Text for reading and Red Hat Mono for code, loaded from Google Fonts. A heading or body font picked in Ghost's Design settings overrides the first two.
 - **Subscribe and Sign in** open Nova's own popup and only show when membership is on. Ghost's sign-up and sign-in links (`#/portal/signup`, `#/portal/signin`) and the comments' sign-up buttons open it too. Ghost sends the emails as usual. The Account page for signed-in members, the search box and comments are still Ghost's own; they follow the accent colour set in Ghost.
@@ -56,7 +56,3 @@ git archive --format zip -o nova.zip HEAD
 This packs the committed files only. `dev/` and the git dotfiles are left out (see `.gitattributes`).
 
 To install it, upload `nova.zip` in Ghost Admin under Settings → Design → Change theme. Ghost checks the theme on upload and lists any problems.
-
-## License
-
-MIT. See [LICENSE](LICENSE).

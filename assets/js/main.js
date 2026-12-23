@@ -158,6 +158,7 @@
         box.setAttribute('aria-label', 'Image viewer');
         box.innerHTML =
             '<span class="lightbox-count" aria-live="polite"></span>' +
+            '<button class="lightbox-zoom" type="button"></button>' +
             '<button class="lightbox-close" type="button" aria-label="Close (Esc)">' + icon('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>') + '</button>' +
             '<button class="lightbox-prev" type="button" aria-label="Previous image">' + icon('<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>') + '</button>' +
             '<button class="lightbox-next" type="button" aria-label="Next image">' + icon('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>') + '</button>' +
@@ -167,9 +168,54 @@
         var view = box.querySelector('.lightbox-figure img');
         var caption = box.querySelector('figcaption');
         var count = box.querySelector('.lightbox-count');
+        var zoomButton = box.querySelector('.lightbox-zoom');
         var set = [];
         var index = 0;
         var opener = null;
+        var scale = 1;
+        var tx = 0;
+        var ty = 0;
+        view.draggable = false;
+
+        // Zoom is a transform on the image, so layout (offset*) still gives its unzoomed box.
+        function levels() {
+            var fit = view.offsetWidth ? view.naturalWidth / view.offsetWidth : 0;
+            return { toggle: Math.min(Math.max(fit, 2), 3), max: Math.max(fit, 4) };
+        }
+
+        function baseCentre() {
+            return { x: view.offsetLeft + view.offsetWidth / 2, y: view.offsetTop + view.offsetHeight / 2 };
+        }
+
+        // Keeps the image as close to where it was as it can while the screen stays covered (or the image stays in view).
+        function clampAxis(value, size, centre, viewport) {
+            var a = size / 2 - centre;
+            var b = viewport - size / 2 - centre;
+            return Math.min(Math.max(value, Math.min(a, b)), Math.max(a, b));
+        }
+
+        function setZoom(s, x, y) {
+            var c = baseCentre();
+            scale = s > 1.01 ? s : 1;
+            tx = scale > 1 ? clampAxis(x, view.offsetWidth * scale, c.x, box.clientWidth) : 0;
+            ty = scale > 1 ? clampAxis(y, view.offsetHeight * scale, c.y, box.clientHeight) : 0;
+            view.style.transform = scale > 1 ? 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')' : '';
+            box.classList.toggle('is-zoomed', scale > 1);
+            zoomButton.setAttribute('aria-label', scale > 1 ? 'Zoom out' : 'Zoom in');
+            zoomButton.innerHTML = icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 11h6"/>' + (scale > 1 ? '' : '<path d="M11 8v6"/>'));
+        }
+
+        // Zooms to s, keeping the point (px, py) of the screen still.
+        function zoomAt(s, px, py) {
+            var c = baseCentre();
+            var k = s / scale;
+            setZoom(s, px - (px - c.x - tx) * k - c.x, py - (py - c.y - ty) * k - c.y);
+        }
+
+        function toggleZoom(px, py) {
+            if (scale > 1) setZoom(1, 0, 0);
+            else zoomAt(levels().toggle, px, py);
+        }
 
         // The widest srcset candidate, so the full screen view isn't a blurry thumbnail.
         function largest(img) {
@@ -188,6 +234,7 @@
 
         function show(i) {
             index = (i + set.length) % set.length;
+            setZoom(1, 0, 0);
             var img = set[index];
             var figure = img.closest('figure');
             var text = figure && figure.querySelector('figcaption');
@@ -232,7 +279,13 @@
         box.querySelector('.lightbox-close').addEventListener('click', close);
         box.querySelector('.lightbox-prev').addEventListener('click', function () { show(index - 1); });
         box.querySelector('.lightbox-next').addEventListener('click', function () { show(index + 1); });
+        zoomButton.addEventListener('click', function () {
+            var c = baseCentre();
+            toggleZoom(c.x, c.y);
+        });
+        var dragged = false;
         box.addEventListener('click', function (e) {
+            if (dragged) return;
             if (e.target === box || e.target.classList.contains('lightbox-figure')) close();
         });
 
@@ -251,13 +304,100 @@
             }
         });
 
-        var startX = null;
-        box.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
-        box.addEventListener('touchend', function (e) {
-            if (startX === null || set.length < 2) return;
-            var dx = e.changedTouches[0].clientX - startX;
-            startX = null;
-            if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+        // Click (mouse) or double-tap (touch) the image to zoom; drag to pan when zoomed, swipe to page when not; pinch to zoom.
+        var pointers = new Map();
+        var drag = null;
+        var pinch = null;
+        var lastTap = null;
+
+        function points() {
+            var p = Array.from(pointers.values());
+            return { mid: { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 }, dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1 };
+        }
+
+        box.addEventListener('pointerdown', function (e) {
+            if (e.target.closest('button') || e.button > 0) return;
+            dragged = false;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pointers.size === 1) {
+                drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, moved: false, onImage: e.target === view };
+            } else if (pointers.size === 2) {
+                var p = points();
+                pinch = { dist: p.dist, scale: scale, mid: p.mid };
+                drag.moved = true;
+            }
+        });
+
+        box.addEventListener('pointermove', function (e) {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pinch && pointers.size === 2) {
+                var p = points();
+                box.classList.add('is-dragging');
+                setZoom(scale, tx + p.mid.x - pinch.mid.x, ty + p.mid.y - pinch.mid.y);
+                zoomAt(Math.min(Math.max(pinch.scale * p.dist / pinch.dist, 1), levels().max), p.mid.x, p.mid.y);
+                pinch.mid = p.mid;
+                return;
+            }
+            var dx = e.clientX - drag.x;
+            var dy = e.clientY - drag.y;
+            if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+            drag.moved = true;
+            box.classList.add('is-dragging');
+            if (scale > 1) setZoom(scale, drag.tx + dx, drag.ty + dy);
+        });
+
+        function release(e) {
+            if (!pointers.delete(e.pointerId)) return;
+            if (pointers.size === 1 && pinch) {
+                // One finger lifted mid-pinch: carry on panning with the other.
+                var rest = pointers.values().next().value;
+                pinch = null;
+                drag = { x: rest.x, y: rest.y, tx: tx, ty: ty, moved: true, onImage: false };
+                return;
+            }
+            if (pointers.size) return;
+            pinch = null;
+            box.classList.remove('is-dragging');
+            if (drag.moved) {
+                dragged = true;
+                var dx = e.clientX - drag.x;
+                if (scale === 1 && e.type === 'pointerup' && set.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
+                    show(index + (dx < 0 ? 1 : -1));
+                }
+                return;
+            }
+            if (!drag.onImage || e.type !== 'pointerup') return;
+            if (e.pointerType === 'mouse') {
+                toggleZoom(e.clientX, e.clientY);
+            } else if (lastTap && e.timeStamp - lastTap.time < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+                lastTap = null;
+                toggleZoom(e.clientX, e.clientY);
+            } else {
+                lastTap = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+            }
+        }
+
+        box.addEventListener('pointerup', release);
+        box.addEventListener('pointercancel', release);
+
+        // Trackpad pinches arrive as ctrl + wheel; a plain scroll pans a zoomed image.
+        var wheelTimer;
+        box.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            box.classList.add('is-dragging');
+            clearTimeout(wheelTimer);
+            wheelTimer = setTimeout(function () { box.classList.remove('is-dragging'); }, 150);
+            if (e.ctrlKey) {
+                var step = Math.exp(-Math.min(Math.max(e.deltaY, -50), 50) * 0.01);
+                zoomAt(Math.min(Math.max(scale * step, 1), levels().max), e.clientX, e.clientY);
+            } else if (scale > 1) {
+                setZoom(scale, tx - e.deltaX, ty - e.deltaY);
+            }
+        }, { passive: false });
+
+        window.addEventListener('resize', function () {
+            if (!box.hidden) setZoom(1, 0, 0);
         });
     }
 

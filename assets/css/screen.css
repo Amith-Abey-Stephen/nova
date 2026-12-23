@@ -1865,7 +1865,7 @@ html:has(.members-modal[open]) { overflow: hidden; }
 
 /* ---------- Lightbox ---------- */
 
-.gh-content :is(.kg-image-card > img.kg-image, .kg-gallery-image > img) { cursor: zoom-in; }
+.gh-content :is(.kg-image-card > img.kg-image, .kg-gallery-image > img) { cursor: pointer; }
 html.lightbox-open { overflow: hidden; }
 
 .lightbox {
@@ -1876,8 +1876,16 @@ html.lightbox-open { overflow: hidden; }
     align-items: center;
     justify-content: center;
     padding: 64px 80px;
-    background: rgba(12, 13, 16, 0.92);
+    background: rgba(21, 23, 28, 0.8);
+    /* Lighter than a solid backdrop; the blur keeps the page's text from showing through behind captions. */
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     color: var(--on-night);
+    overflow: hidden;
+    /* main.js handles pinch, pan and swipe itself. */
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
     animation: lightbox-in 0.15s ease-out;
 }
 
@@ -1898,7 +1906,16 @@ html.lightbox-open { overflow: hidden; }
     max-width: 100%;
     max-height: calc(100vh - 160px);
     object-fit: contain;
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
 }
+
+.lightbox.is-zoomed,
+.lightbox.is-zoomed .lightbox-figure img { cursor: grab; }
+.lightbox.is-zoomed.is-dragging,
+.lightbox.is-zoomed.is-dragging .lightbox-figure img { cursor: grabbing; }
+.lightbox.is-dragging .lightbox-figure img { transition: none; }
+.lightbox.is-zoomed .lightbox-figure figcaption { visibility: hidden; }
 
 .lightbox-figure figcaption {
     max-width: 720px;
@@ -1911,6 +1928,7 @@ html.lightbox-open { overflow: hidden; }
 
 .lightbox-count {
     position: absolute;
+    z-index: 1;
     top: 22px;
     left: 24px;
     font-size: 14px;
@@ -1920,6 +1938,7 @@ html.lightbox-open { overflow: hidden; }
 
 .lightbox button {
     position: absolute;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1934,8 +1953,13 @@ html.lightbox-open { overflow: hidden; }
 }
 
 .lightbox button:hover { background: rgba(255, 255, 255, 0.12); }
+.lightbox.is-zoomed button { background: rgba(21, 23, 28, 0.6); }
+.lightbox.is-zoomed .lightbox-count { margin: -4px 0 0 -10px; padding: 4px 10px; border-radius: 999px; background: rgba(21, 23, 28, 0.6); }
+.lightbox.is-zoomed .lightbox-count:empty { display: none; }
+.lightbox.is-zoomed button:hover { background: rgba(21, 23, 28, 0.85); }
 .lightbox :focus-visible { outline-color: var(--on-night); }
 .lightbox-close { top: 12px; right: 14px; }
+.lightbox-zoom { top: 12px; right: 62px; }
 .lightbox-prev { top: 50%; left: 14px; transform: translateY(-50%); }
 .lightbox-next { top: 50%; right: 14px; transform: translateY(-50%); }
 .lightbox.is-single :is(.lightbox-prev, .lightbox-next) { display: none; }
