@@ -1,0 +1,4 @@
+# Left out of `git archive`, so the zip uploaded to Ghost holds only the theme.
+dev/ export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
