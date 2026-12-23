@@ -261,6 +261,47 @@
         });
     }
 
+    // Each code block gets a bar on top with its language and a Copy button, so the button never covers code.
+    function codeBlocks() {
+        if (!navigator.clipboard) return;
+        document.querySelectorAll('.gh-content pre > code').forEach(function (code) {
+            var pre = code.parentElement;
+            var block = document.createElement('div');
+            block.className = 'code-block';
+            var bar = document.createElement('div');
+            bar.className = 'code-bar';
+            var lang = (code.className.match(/language-([\w+#-]+)/) || [])[1];
+            if (lang) {
+                var label = document.createElement('span');
+                label.className = 'code-lang';
+                label.textContent = lang.toLowerCase();
+                bar.appendChild(label);
+            }
+            var button = document.createElement('button');
+            button.className = 'code-copy';
+            button.type = 'button';
+            button.textContent = 'Copy';
+            button.setAttribute('aria-label', 'Copy code');
+            bar.appendChild(button);
+            pre.parentNode.insertBefore(block, pre);
+            block.appendChild(bar);
+            block.appendChild(pre);
+
+            var timer;
+            button.addEventListener('click', function () {
+                navigator.clipboard.writeText(code.textContent).then(function () {
+                    button.textContent = 'Copied';
+                    button.classList.add('is-done');
+                    clearTimeout(timer);
+                    timer = setTimeout(function () {
+                        button.textContent = 'Copy';
+                        button.classList.remove('is-done');
+                    }, 2000);
+                });
+            });
+        });
+    }
+
     fillInitials(document);
     markCards(document);
     markPost();
@@ -268,4 +309,5 @@
     loadMore();
     copyLinks();
     lightbox();
+    codeBlocks();
 })();

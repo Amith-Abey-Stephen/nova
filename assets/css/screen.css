@@ -944,6 +944,48 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 
 .gh-content pre code { font-size: inherit; }
 
+/* Added by main.js: a bar with the language and a Copy button above each code block. */
+.gh-content .code-block {
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--night);
+}
+
+.gh-content .code-block pre { margin: 0; padding-top: 6px; border-radius: 0; }
+
+.code-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 2px 18px;
+}
+
+.code-lang {
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #8E9098;
+}
+
+.code-copy {
+    margin-left: auto;
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--night-muted);
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.code-copy:hover { border-color: rgba(255, 255, 255, 0.4); color: var(--on-night); }
+.code-copy:focus-visible { outline-color: var(--on-night); }
+.code-copy.is-done { border-color: var(--sage); color: var(--sage); }
+
 .gh-content blockquote:not([class]) {
     margin-inline: 0;
     padding: 2px 0 2px 20px;
