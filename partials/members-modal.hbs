@@ -1,0 +1,51 @@
+{{!-- Nova's own sign-in and subscribe popup, used in place of Ghost's Portal popup. Ghost's members script
+     handles the [data-members-form] forms and sends the emails. Signed-in members still get Portal's account page. --}}
+{{#if @site.members_enabled}}
+{{#unless @member}}
+<dialog class="members-modal" data-members-modal-dialog>
+    <div class="members-panel">
+        <button class="icon-btn members-close" type="button" aria-label="Close" data-members-modal-close>{{> icons/close}}</button>
+        {{> logo}}
+
+        {{#unless @site.members_invite_only}}
+        <section class="members-view" data-view="signup" hidden>
+            <h2 id="members-title-signup">Subscribe to {{@site.title}}</h2>
+            <p class="members-lead">Whenever an Inovus writer publishes, it lands in your inbox.</p>
+            <form class="members-form" data-members-form="signup">
+                <div class="members-fields">
+                    <label class="members-field">Name
+                        <input type="text" name="name" data-members-name autocomplete="name">
+                    </label>
+                    <label class="members-field">Email
+                        <input type="email" name="email" data-members-email required autocomplete="email" placeholder="you@example.com">
+                    </label>
+                    <button class="btn btn-dark" type="submit">Subscribe</button>
+                </div>
+                <p class="form-note form-success">Almost there. Check your inbox for an email to confirm your subscription.</p>
+                <p class="form-note form-error" data-members-error>That didn't go through. Please try again.</p>
+            </form>
+            <p class="members-switch">Already subscribed? <button type="button" data-members-modal-view="signin">Sign in</button></p>
+        </section>
+        {{/unless}}
+
+        <section class="members-view" data-view="signin" hidden>
+            <h2 id="members-title-signin">Welcome back</h2>
+            <p class="members-lead">Enter the email you subscribed with and we'll send you a link to sign in.</p>
+            <form class="members-form" data-members-form="signin">
+                <div class="members-fields">
+                    <label class="members-field">Email
+                        <input type="email" name="email" data-members-email required autocomplete="email" placeholder="you@example.com">
+                    </label>
+                    <button class="btn btn-dark" type="submit">Send sign-in link</button>
+                </div>
+                <p class="form-note form-success">Check your inbox for your sign-in link.</p>
+                <p class="form-note form-error" data-members-error>That didn't go through. Please try again.</p>
+            </form>
+            {{#unless @site.members_invite_only}}
+            <p class="members-switch">New here? <button type="button" data-members-modal-view="signup">Subscribe</button></p>
+            {{/unless}}
+        </section>
+    </div>
+</dialog>
+{{/unless}}
+{{/if}}

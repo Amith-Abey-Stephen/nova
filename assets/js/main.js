@@ -302,6 +302,81 @@
         });
     }
 
+    // Sign in and subscribe open Nova's popup. Without it (signed in, or an old browser) the links fall back to Portal.
+    function membersModal() {
+        var dialog = document.querySelector('[data-members-modal-dialog]');
+        if (!dialog || typeof dialog.showModal !== 'function') return;
+        var opener = null;
+
+        function show(view) {
+            if (!dialog.querySelector('[data-view="' + view + '"]')) view = 'signin';
+            dialog.querySelectorAll('[data-view]').forEach(function (section) {
+                section.hidden = section.getAttribute('data-view') !== view;
+            });
+            dialog.setAttribute('aria-labelledby', 'members-title-' + view);
+            if (!dialog.open) dialog.showModal();
+            var input = dialog.querySelector('[data-view="' + view + '"] input');
+            if (input) input.focus();
+        }
+
+        // Portal's links: #/portal opens sign-up; account pages need a sign-in first. Others stay Portal's.
+        function portalView(hash) {
+            var m = /^#\/portal\/?(?:(signup|signin|account)(?:[/?].*)?)?$/.exec(hash || '');
+            if (!m) return null;
+            return m[1] === 'signin' || m[1] === 'account' ? 'signin' : 'signup';
+        }
+
+        function clearHash() {
+            history.replaceState(history.state, '', location.pathname + location.search);
+        }
+
+        // Capture phase, so Ghost's own handlers for these links never open Portal as well.
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('[data-members-modal], [data-portal], a[href^="#/portal"]');
+            if (!trigger) return;
+            var view = trigger.getAttribute('data-members-modal') ||
+                portalView(trigger.hasAttribute('data-portal') ? '#/portal/' + trigger.getAttribute('data-portal') : trigger.getAttribute('href'));
+            if (!view) return;
+            e.preventDefault();
+            e.stopPropagation();
+            opener = trigger;
+            show(view);
+        }, true);
+
+        // This file runs before Portal's deferred script, so it sees a #/portal link first, on load
+        // or later (links to it from elsewhere, the comments' sign-up button). Capture runs ahead of Portal's listener.
+        window.addEventListener('hashchange', function (e) {
+            var view = portalView(location.hash);
+            if (!view) return;
+            e.stopImmediatePropagation();
+            clearHash();
+            opener = document.activeElement;
+            show(view);
+        }, true);
+
+        var initial = portalView(location.hash);
+        if (initial) {
+            clearHash();
+            show(initial);
+        }
+
+        dialog.querySelectorAll('[data-members-modal-view]').forEach(function (button) {
+            button.addEventListener('click', function () { show(button.getAttribute('data-members-modal-view')); });
+        });
+        dialog.querySelector('[data-members-modal-close]').addEventListener('click', function () { dialog.close(); });
+        // A click on the dimmed backdrop lands on the dialog itself; clicks inside land on the panel.
+        dialog.addEventListener('click', function (e) {
+            if (e.target === dialog) dialog.close();
+        });
+        dialog.addEventListener('close', function () {
+            dialog.querySelectorAll('[data-members-form]').forEach(function (form) {
+                if (form.classList.contains('success')) form.reset();
+                form.classList.remove('success', 'error');
+            });
+            if (opener) opener.focus({ preventScroll: true });
+        });
+    }
+
     fillInitials(document);
     markCards(document);
     markPost();
@@ -310,4 +385,5 @@
     copyLinks();
     lightbox();
     codeBlocks();
+    membersModal();
 })();

@@ -18,7 +18,9 @@
         </main>
         {{> footer}}
     </div>
-    <script src="{{asset "js/main.js"}}" defer></script>
+    {{> members-modal}}
+    {{!-- Not deferred: it has to run before Portal's deferred script to take over #/portal links. --}}
+    <script src="{{asset "js/main.js"}}"></script>
     {{ghost_foot}}
 </body>
 </html>
