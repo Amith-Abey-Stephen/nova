@@ -264,6 +264,8 @@
         }
 
         images.forEach(function (img) {
+            // An empty alt marks an image as decorative, which clashes with the button role; the label names it instead.
+            if (img.getAttribute('alt') === '') img.removeAttribute('alt');
             img.setAttribute('tabindex', '0');
             img.setAttribute('role', 'button');
             img.setAttribute('aria-label', 'Open image' + (img.alt ? ': ' + img.alt : ''));
