@@ -547,12 +547,15 @@ html:not([data-theme]) .theme-btn { display: none; }
     box-shadow: 0 0 0 2px var(--card);
 }
 
+/* Wraps, so co-authors' names aren't cut off; three lines fit two long names on the narrowest phones. */
 .byline-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     overflow: hidden;
     margin-left: 6px;
+    line-height: 1.3;
     font-weight: 600;
-    white-space: nowrap;
-    text-overflow: ellipsis;
 }
 
 .byline-date {
