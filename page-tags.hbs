@@ -1,6 +1,7 @@
 {{!< default}}
 {{!-- Used by the Ghost page with the slug "tags". Its title and Excerpt field are edited in the dashboard;
-     the page body is not shown, because the topic list below is built from live data. --}}
+     the page body is not shown, because the topic list below is built from live data.
+     Projects, Tutorials and Malayalam are labels that cut across topics, so they get their own group. --}}
 
 {{#post}}
 <section class="wrap page-intro">
@@ -11,7 +12,21 @@
 
 <section class="wrap">
     <div class="topic-grid">
-        {{#get "tags" limit="100" include="count.posts" order="count.posts desc"}}
+        {{#get "tags" limit="100" filter="slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc"}}
+            {{#foreach tags}}
+                {{#if count.posts}}{{> topic-card}}{{/if}}
+            {{/foreach}}
+        {{/get}}
+    </div>
+</section>
+
+<div class="wrap section-head">
+    <h2 class="section-title">More ways to browse</h2>
+</div>
+
+<section class="wrap">
+    <div class="topic-grid">
+        {{#get "tags" limit="3" filter="slug:[project,tutorials,malayalam]" include="count.posts" order="count.posts desc"}}
             {{#foreach tags}}
                 {{#if count.posts}}{{> topic-card}}{{/if}}
             {{/foreach}}
