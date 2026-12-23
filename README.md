@@ -56,3 +56,7 @@ git archive --format zip -o nova.zip HEAD
 This packs the committed files only. `dev/` and the git dotfiles are left out (see `.gitattributes`).
 
 To install it, upload `nova.zip` in Ghost Admin under Settings → Design → Change theme. Ghost checks the theme on upload and lists any problems.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

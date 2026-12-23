@@ -3,6 +3,7 @@
   "description": "A Ghost theme for Inovus Blogs, the writing space of the Inovus Labs community.",
   "demo": "https://blog.inovuslabs.org",
   "version": "0.1.0",
+  "license": "MIT",
   "engines": {
     "ghost": ">=6.0.0"
   },
