@@ -1,0 +1,24 @@
+# A throwaway local Ghost for working on the theme. The repo is mounted as the theme "nova".
+name: nova-dev
+
+services:
+  ghost:
+    image: ghost:6.85.0-alpine
+    # As root, the image's entrypoint chowns everything under content/ and fails on the read-only theme mount.
+    user: node
+    ports:
+      - "127.0.0.1:2368:2368"
+    environment:
+      url: http://localhost:2368
+      NODE_ENV: development
+      database__client: sqlite3
+      database__connection__filename: /var/lib/ghost/content/data/ghost-local.db
+      # Imported writers get placeholder emails, so no avatar lookups and no emailed login codes.
+      privacy__useGravatar: "false"
+      security__staffDeviceVerification: "false"
+    volumes:
+      - ghost-content:/var/lib/ghost/content
+      - ..:/var/lib/ghost/content/themes/nova:ro
+
+volumes:
+  ghost-content:
