@@ -835,6 +835,7 @@
         var root = document.documentElement;
         var system = window.matchMedia('(prefers-color-scheme: dark)');
         var buttons = document.querySelectorAll('[data-theme-toggle]');
+        var comments = document.querySelector('script[data-ghost-comments]');
 
         function systemTheme() { return system.matches ? 'dark' : 'light'; }
         function saved() {
@@ -849,6 +850,8 @@
                 button.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
                 button.title = mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
             });
+            // Ghost's comments re-render when this attribute changes; "auto" only reads the colours once.
+            if (comments) comments.setAttribute('data-color-scheme', mode);
             requestAnimationFrame(function () {
                 requestAnimationFrame(function () { root.classList.remove('theme-switching'); });
             });
