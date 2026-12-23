@@ -1,0 +1,35 @@
+<footer class="site-footer">
+    <div class="wrap footer-main">
+        <div class="footer-about">
+            <a class="brand" href="{{@site.url}}">{{> logo}}<span class="brand-name">{{@site.title}}</span></a>
+            {{#if @site.description}}<p>{{@site.description}}</p>{{/if}}
+        </div>
+        <nav class="footer-col" aria-labelledby="footer-explore">
+            <h2 class="label" id="footer-explore">Explore</h2>
+            {{navigation}}
+        </nav>
+        {{#if @site.secondary_navigation}}
+        <nav class="footer-col" aria-labelledby="footer-more">
+            <h2 class="label" id="footer-more">More</h2>
+            {{navigation type="secondary"}}
+        </nav>
+        {{/if}}
+        <div class="footer-col footer-follow">
+            <h2 class="label">Follow</h2>
+            {{!-- Inside @site, social_url reads the site's accounts, not the author's on an author page --}}
+            {{#with @site}}
+            <ul class="nav">
+                {{#if twitter}}<li><a href="{{social_url type="twitter"}}" rel="noopener" target="_blank">{{> icons/x}}<span>X</span></a></li>{{/if}}
+                {{#if linkedin}}<li><a href="{{social_url type="linkedin"}}" rel="noopener" target="_blank">{{> icons/linkedin}}<span>LinkedIn</span></a></li>{{/if}}
+                {{#if instagram}}<li><a href="{{social_url type="instagram"}}" rel="noopener" target="_blank">{{> icons/instagram}}<span>Instagram</span></a></li>{{/if}}
+                {{#if bluesky}}<li><a href="{{social_url type="bluesky"}}" rel="noopener" target="_blank">{{> icons/bluesky}}<span>Bluesky</span></a></li>{{/if}}
+                {{#if facebook}}<li><a href="{{social_url type="facebook"}}" rel="noopener" target="_blank">{{> icons/facebook}}<span>Facebook</span></a></li>{{/if}}
+                {{#if youtube}}<li><a href="{{social_url type="youtube"}}" rel="noopener" target="_blank">{{> icons/youtube}}<span>YouTube</span></a></li>{{/if}}
+            </ul>
+            {{/with}}
+        </div>
+    </div>
+    <div class="wrap">
+        <p class="footer-bottom">&copy; {{date format="YYYY"}} {{@site.title}}</p>
+    </div>
+</footer>

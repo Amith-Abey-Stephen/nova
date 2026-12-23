@@ -1,0 +1,6 @@
+{{#if pagination.next}}
+<div class="load-more" data-load-more-wrap>
+    <a class="btn btn-dark btn-pill" href="{{page_url pagination.next}}" data-load-more>Load more posts</a>
+    <span class="load-count" data-load-count data-total="{{pagination.total}}"></span>
+</div>
+{{/if}}

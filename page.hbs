@@ -1,0 +1,23 @@
+{{!< default}}
+
+{{#post}}
+<article class="{{post_class}} page-article">
+    {{#match @page.show_title_and_feature_image}}
+    <header class="page-head">
+        <h1 class="page-title">{{title}}</h1>
+        {{#if custom_excerpt}}<p class="lead">{{custom_excerpt}}</p>{{/if}}
+    </header>
+    {{#if feature_image}}
+    <figure class="page-cover">
+        <img src="{{img_url feature_image size="l"}}" alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}">
+        {{#if feature_image_caption}}<figcaption>{{feature_image_caption}}</figcaption>{{/if}}
+    </figure>
+    {{/if}}
+    {{/match}}
+    <div class="post-content gh-content">
+        {{content}}
+    </div>
+</article>
+{{/post}}
+
+{{> subscribe}}

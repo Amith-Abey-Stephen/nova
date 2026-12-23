@@ -1,0 +1,13 @@
+{{!-- Needs an author context: the round icon links on the Writer page. --}}
+<div class="icon-links">
+    {{#if website}}<a class="icon-link" href="{{website}}" aria-label="Website" title="Website" rel="me noopener" target="_blank">{{> icons/globe}}</a>{{/if}}
+    {{#if linkedin}}<a class="icon-link" href="{{social_url type="linkedin"}}" aria-label="LinkedIn" title="LinkedIn" rel="me noopener" target="_blank">{{> icons/linkedin}}</a>{{/if}}
+    {{#if twitter}}<a class="icon-link" href="{{social_url type="twitter"}}" aria-label="X" title="X" rel="me noopener" target="_blank">{{> icons/x}}</a>{{/if}}
+    {{#if instagram}}<a class="icon-link" href="{{social_url type="instagram"}}" aria-label="Instagram" title="Instagram" rel="me noopener" target="_blank">{{> icons/instagram}}</a>{{/if}}
+    {{#if bluesky}}<a class="icon-link" href="{{social_url type="bluesky"}}" aria-label="Bluesky" title="Bluesky" rel="me noopener" target="_blank">{{> icons/bluesky}}</a>{{/if}}
+    {{#if youtube}}<a class="icon-link" href="{{social_url type="youtube"}}" aria-label="YouTube" title="YouTube" rel="me noopener" target="_blank">{{> icons/youtube}}</a>{{/if}}
+    {{#if facebook}}<a class="icon-link" href="{{social_url type="facebook"}}" aria-label="Facebook" title="Facebook" rel="me noopener" target="_blank">{{> icons/facebook}}</a>{{/if}}
+    {{#if threads}}<a class="icon-link" href="{{social_url type="threads"}}" aria-label="Threads" title="Threads" rel="me noopener" target="_blank">{{> icons/link}}</a>{{/if}}
+    {{#if mastodon}}<a class="icon-link" href="{{social_url type="mastodon"}}" aria-label="Mastodon" title="Mastodon" rel="me noopener" target="_blank">{{> icons/link}}</a>{{/if}}
+    {{#if tiktok}}<a class="icon-link" href="{{social_url type="tiktok"}}" aria-label="TikTok" title="TikTok" rel="me noopener" target="_blank">{{> icons/link}}</a>{{/if}}
+</div>

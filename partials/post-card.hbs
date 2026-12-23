@@ -1,0 +1,36 @@
+{{!-- variant: "" (grid), "lead" or "side". label: optional kicker shown before the topic pill. --}}
+<article class="card{{#if variant}} card--{{variant}}{{/if}}{{#if featured}} is-featured{{/if}}{{#unless feature_image}} no-cover{{/unless}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-card>
+    <a class="card-link" href="{{url}}">
+        <span class="card-cover">
+            {{#if feature_image}}
+                <img src="{{img_url feature_image size="m"}}"
+                    srcset="{{img_url feature_image size="s"}} 400w, {{img_url feature_image size="m"}} 720w, {{img_url feature_image size="l"}} 1200w"
+                    sizes="(max-width: 759px) 100vw, (max-width: 1099px) 50vw, {{#match variant "lead"}}720px{{else}}300px{{/match}}"
+                    alt="" loading="lazy" decoding="async">
+            {{else}}
+                <span class="cover-panel" aria-hidden="true">{{> logo}}<span class="cover-label">{{#if primary_tag}}{{primary_tag.name}}{{else}}{{@site.title}}{{/if}}</span></span>
+            {{/if}}
+            {{#if featured}}<span class="badge">{{> icons/star}}Featured</span>{{/if}}
+        </span>
+        <span class="card-body">
+            <span class="card-meta">
+                {{#if label}}<span class="label">{{label}}</span>{{/if}}
+                {{#if primary_tag}}<span class="pill">{{primary_tag.name}}</span>{{/if}}
+                <span class="pill pill-outline pill-ml" lang="ml" hidden>മലയാളം</span>
+                <span class="card-mins">{{reading_time minute="1 min" minutes="% min"}}</span>
+            </span>
+            <span class="card-title">{{title}}</span>
+            <span class="card-excerpt">{{excerpt words="40"}}</span>
+            <span class="card-spacer"></span>
+            <span class="byline">
+                <span class="avatars">
+                    {{#foreach authors limit="2"}}
+                        {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="xs"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
+                    {{/foreach}}
+                </span>
+                <span class="byline-name">{{authors separator=" & " autolink="false"}}</span>
+                <time class="byline-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+            </span>
+        </span>
+    </a>
+</article>

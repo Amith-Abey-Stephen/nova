@@ -1,0 +1,35 @@
+{{!< default}}
+
+{{#author}}
+<section class="wrap profile">
+    {{#if profile_image}}
+        <img class="profile-photo" src="{{img_url profile_image size="s"}}" alt="">
+    {{else}}
+        <span class="profile-photo avatar-ini" data-initials="{{name}}"></span>
+    {{/if}}
+    <div class="profile-body">
+        <span class="label">Writer</span>
+        <h1>{{name}}</h1>
+        {{#if bio}}{{#match bio "~^" "http"}}{{else}}<p class="lead">{{bio}}</p>{{/match}}{{/if}}
+        <p class="profile-meta">
+            <strong>{{plural ../pagination.total empty="No posts" singular="% post" plural="% posts"}}</strong>
+            {{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}}<span>Writing since {{date format="MMM YYYY"}}</span>{{/foreach}}{{/get}}
+            {{#if location}}<span>{{location}}</span>{{/if}}
+        </p>
+        {{> social-icons}}
+    </div>
+</section>
+
+<div class="wrap section-head">
+    <h2 class="section-title">Posts by {{name}}</h2>
+</div>
+{{/author}}
+
+<section class="wrap">
+    <div class="post-grid" data-feed>
+        {{#foreach posts}}{{> post-card}}{{/foreach}}
+    </div>
+</section>
+
+{{> load-more}}
+{{> subscribe}}
