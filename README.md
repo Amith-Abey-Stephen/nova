@@ -24,6 +24,7 @@ Shared pieces (header, footer, cards, icons, fonts, the Subscribe and Sign in po
 - **Projects, Tutorials and Malayalam** (slugs `project`, `tutorials`, `malayalam`) are labels, not topics: they cut across topics and are never a post's first tag. The Topics page lists them separately under "More ways to browse".
 - **Malayalam posts** are the ones tagged Malayalam. An untagged post whose title is in Malayalam script counts too. They get a "മലയാളം" pill and the Noto Sans Malayalam font for their Malayalam text; a title or excerpt in English keeps the English type.
 - **The Writers and Topics pages** build their lists from Ghost's writers and tags. The page's own body is not shown; its title and excerpt are the heading and intro.
+- **More in a topic,** below each post, shows the 4 posts published just before and after it in its topic, so neighbouring posts show different sets.
 - **Writers and topics with no posts** are left out of those lists.
 - **A writer's bio** is hidden if it starts with a link, so a list of URLs never shows as a bio. Website and social profiles from the writer's Ghost profile appear as icon buttons.
 - **Quotes** come in Ghost's two styles. A plain quote has a blue line on its left. The alternative style (press the editor's quote button twice) is a large centred pull quote.

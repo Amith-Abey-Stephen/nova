@@ -726,6 +726,8 @@ html:not([data-theme]) .theme-btn { display: none; }
 
 .related { padding-top: 56px; }
 .related .post-grid { padding-top: 20px; }
+.related:not(:has([data-card])) { display: none; }
+[data-related-topic] .post-grid > :nth-child(n+5) { display: none; }
 
 @media (max-width: 1099px) {
     .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -72,16 +72,17 @@
 {{/post}}
 
 {{#if post.primary_tag}}
-    {{#get "posts" filter="tags:{{post.primary_tag.slug}}+id:-{{post.id}}" limit="4" include="tags,authors" as |related|}}
-        {{#if related}}
-        <section class="wrap related">
-            <h2 class="section-title">More in {{../post.primary_tag.name}}</h2>
-            <div class="post-grid">
-                {{#foreach related}}{{> post-card}}{{/foreach}}
-            </div>
-        </section>
-        {{/if}}
-    {{/get}}
+    {{!-- The posts just before and after this one in its topic, so each post shows a different set.
+         Newer first, then older, then the next newer ones to fill in at either end; CSS shows the first 4.
+         The gets stay siblings in the post's context: a filter's {{…}} only resolves against the current context. --}}
+    <section class="wrap related" data-related-topic>
+        <h2 class="section-title">More in {{post.primary_tag.name}}</h2>
+        <div class="post-grid">
+            {{#get "posts" filter="primary_tag:{{post.primary_tag.slug}}+id:-{{post.id}}+published_at:>'{{post.published_at}}'" order="published_at asc" limit="2" include="tags,authors" as |newer|}}{{#foreach newer}}{{> post-card}}{{/foreach}}{{/get}}
+            {{#get "posts" filter="primary_tag:{{post.primary_tag.slug}}+id:-{{post.id}}+published_at:<'{{post.published_at}}'" order="published_at desc" limit="4" include="tags,authors" as |older|}}{{#foreach older}}{{> post-card}}{{/foreach}}{{/get}}
+            {{#get "posts" filter="primary_tag:{{post.primary_tag.slug}}+id:-{{post.id}}+published_at:>'{{post.published_at}}'" order="published_at asc" limit="2" page="2" include="tags,authors" as |later|}}{{#foreach later}}{{> post-card}}{{/foreach}}{{/get}}
+        </div>
+    </section>
 {{else}}
     {{#get "posts" filter="id:-{{post.id}}" limit="4" include="tags,authors" as |related|}}
         {{#if related}}
