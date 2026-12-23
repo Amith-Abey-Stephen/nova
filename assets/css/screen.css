@@ -1292,13 +1292,10 @@ html:not([data-theme]) .theme-btn { display: none; }
 }
 
 .writer-card-name {
-    overflow: hidden;
     font-size: 18px;
     line-height: 1.15;
     font-weight: 900;
     letter-spacing: -0.01em;
-    white-space: nowrap;
-    text-overflow: ellipsis;
 }
 
 .writer-card-loc,
