@@ -5,13 +5,10 @@
     {{#foreach posts limit="1"}}
         {{> post-card variant="lead" label="Latest"}}
     {{/foreach}}
-    <div class="top-side">
-        <span class="label swipe-label">Latest · swipe</span>
-        <div class="top-side-list">
-            {{#foreach posts from="2" to="3"}}
-                {{> post-card variant="side"}}
-            {{/foreach}}
-        </div>
+    <div class="top-rows">
+        {{#foreach posts from="2" to="3"}}
+            {{> post-card variant="side"}}
+        {{/foreach}}
     </div>
 </section>
 {{/is}}
