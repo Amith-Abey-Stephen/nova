@@ -1992,7 +1992,6 @@ html:has(.search-modal[open]) { overflow: hidden; }
     .chips {
         flex-wrap: nowrap;
         overflow-x: auto;
-        margin-inline: calc(-1 * var(--gutter));
         padding: 14px 16px 2px;
         scrollbar-width: none;
     }
