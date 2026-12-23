@@ -900,7 +900,7 @@
         if (!section) return;
         var tokens = ['--bg', '--card', '--card-line', '--line', '--line-soft', '--ink', '--text', '--body', '--muted',
             '--link', '--shadow', '--btn-dark-hover', '--font-display', '--font-text'];
-        var fonts = document.querySelectorAll('link[rel="stylesheet"][href*="fonts."]');
+        var fonts = document.getElementById('nova-fonts');
         var frame = null;
 
         function syncTokens() {
@@ -916,7 +916,7 @@
         function dress() {
             var doc = frame.contentDocument;
             if (!doc || !doc.head || doc.getElementById('nova-comments-css')) return;
-            fonts.forEach(function (link) { doc.head.appendChild(link.cloneNode()); });
+            if (fonts) doc.head.appendChild(fonts.cloneNode(true));
             var sheet = doc.createElement('link');
             sheet.id = 'nova-comments-css';
             sheet.rel = 'stylesheet';
