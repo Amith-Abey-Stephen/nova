@@ -140,10 +140,132 @@
         });
     }
 
+    // A post image opens full screen. Gallery images page through their own gallery; linked images keep their link.
+    function lightbox() {
+        var content = document.querySelector('.gh-content');
+        if (!content) return;
+        var images = content.querySelectorAll('.kg-image-card > img.kg-image, .kg-gallery-image > img');
+        if (!images.length) return;
+
+        var icon = function (paths) {
+            return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+        };
+        var box = document.createElement('div');
+        box.className = 'lightbox';
+        box.hidden = true;
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        box.setAttribute('aria-label', 'Image viewer');
+        box.innerHTML =
+            '<span class="lightbox-count" aria-live="polite"></span>' +
+            '<button class="lightbox-close" type="button" aria-label="Close (Esc)">' + icon('<path d="M6 6l12 12"/><path d="M18 6L6 18"/>') + '</button>' +
+            '<button class="lightbox-prev" type="button" aria-label="Previous image">' + icon('<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>') + '</button>' +
+            '<button class="lightbox-next" type="button" aria-label="Next image">' + icon('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>') + '</button>' +
+            '<figure class="lightbox-figure"><img alt=""><figcaption></figcaption></figure>';
+        document.body.appendChild(box);
+
+        var view = box.querySelector('.lightbox-figure img');
+        var caption = box.querySelector('figcaption');
+        var count = box.querySelector('.lightbox-count');
+        var set = [];
+        var index = 0;
+        var opener = null;
+
+        // The widest srcset candidate, so the full screen view isn't a blurry thumbnail.
+        function largest(img) {
+            var best = img.currentSrc || img.src;
+            var bestWidth = 0;
+            (img.getAttribute('srcset') || '').split(',').forEach(function (part) {
+                var bits = part.trim().split(/\s+/);
+                var width = parseInt(bits[1], 10) || 0;
+                if (bits[0] && width > bestWidth) {
+                    best = bits[0];
+                    bestWidth = width;
+                }
+            });
+            return best;
+        }
+
+        function show(i) {
+            index = (i + set.length) % set.length;
+            var img = set[index];
+            var figure = img.closest('figure');
+            var text = figure && figure.querySelector('figcaption');
+            view.src = largest(img);
+            view.alt = img.alt || '';
+            caption.textContent = text ? text.textContent.trim() : '';
+            caption.hidden = !caption.textContent;
+            count.textContent = set.length > 1 ? (index + 1) + ' / ' + set.length : '';
+        }
+
+        function open(img) {
+            var gallery = img.closest('.kg-gallery-card');
+            set = gallery ? Array.prototype.slice.call(gallery.querySelectorAll('.kg-gallery-image > img')) : [img];
+            box.classList.toggle('is-single', set.length < 2);
+            opener = img;
+            show(set.indexOf(img));
+            box.hidden = false;
+            document.documentElement.classList.add('lightbox-open');
+            box.querySelector('.lightbox-close').focus();
+        }
+
+        function close() {
+            box.hidden = true;
+            view.removeAttribute('src');
+            document.documentElement.classList.remove('lightbox-open');
+            if (opener) opener.focus({ preventScroll: true });
+        }
+
+        images.forEach(function (img) {
+            img.setAttribute('tabindex', '0');
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', 'Open image' + (img.alt ? ': ' + img.alt : ''));
+            img.addEventListener('click', function () { open(img); });
+            img.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    open(img);
+                }
+            });
+        });
+
+        box.querySelector('.lightbox-close').addEventListener('click', close);
+        box.querySelector('.lightbox-prev').addEventListener('click', function () { show(index - 1); });
+        box.querySelector('.lightbox-next').addEventListener('click', function () { show(index + 1); });
+        box.addEventListener('click', function (e) {
+            if (e.target === box || e.target.classList.contains('lightbox-figure')) close();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (box.hidden) return;
+            if (e.key === 'Escape') close();
+            else if (e.key === 'ArrowLeft' && set.length > 1) show(index - 1);
+            else if (e.key === 'ArrowRight' && set.length > 1) show(index + 1);
+            else if (e.key === 'Tab') {
+                // Keep focus inside the viewer while it is open.
+                var buttons = Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return b.offsetParent; });
+                var first = buttons[0];
+                var last = buttons[buttons.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+
+        var startX = null;
+        box.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+        box.addEventListener('touchend', function (e) {
+            if (startX === null || set.length < 2) return;
+            var dx = e.changedTouches[0].clientX - startX;
+            startX = null;
+            if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+        });
+    }
+
     fillInitials(document);
     markCards(document);
     markPost();
     menu();
     loadMore();
     copyLinks();
+    lightbox();
 })();
