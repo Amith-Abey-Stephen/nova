@@ -4,10 +4,11 @@
     <div class="card-link">
         <span class="card-cover">
             {{#if feature_image}}
+                {{!-- The lead card's image is the home page's largest, so it loads first rather than lazily. --}}
                 <img src="{{img_url feature_image size="m"}}"
                     srcset="{{img_url feature_image size="s"}} 400w, {{img_url feature_image size="m"}} 720w, {{img_url feature_image size="l"}} 1200w"
                     sizes="(max-width: 759px) 100vw, (max-width: 1099px) 50vw, {{#match variant "lead"}}720px{{else}}300px{{/match}}"
-                    alt="" loading="lazy" decoding="async">
+                    alt="" {{#match variant "lead"}}fetchpriority="high"{{else}}loading="lazy" decoding="async"{{/match}}>
             {{else}}
                 <span class="cover-panel" aria-hidden="true">{{> logo}}<span class="cover-label">{{#if primary_tag}}{{primary_tag.name}}{{else}}{{@site.title}}{{/if}}</span></span>
             {{/if}}
