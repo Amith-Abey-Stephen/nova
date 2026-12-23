@@ -71,6 +71,22 @@
 </article>
 {{/post}}
 
+{{!-- A series is an internal tag named #series-…; its other parts are listed in order. --}}
+{{#with post as |current|}}
+    {{#foreach current.tags visibility="internal"}}
+        {{#match slug "~^" "hash-series-"}}
+            {{#get "posts" filter="tags:{{slug}}" order="published_at asc" limit="12" include="tags,authors" as |parts|}}
+            <section class="wrap related" data-related-series>
+                <h2 class="section-title">More in this series</h2>
+                <div class="post-grid">
+                    {{#foreach parts}}{{#match id "!=" current.id}}{{> post-card}}{{/match}}{{/foreach}}
+                </div>
+            </section>
+            {{/get}}
+        {{/match}}
+    {{/foreach}}
+{{/with}}
+
 {{#if post.primary_tag}}
     {{!-- The posts just before and after this one in its topic, so each post shows a different set.
          Newer first, then older, then the next newer ones to fill in at either end; CSS shows the first 4.

@@ -44,6 +44,16 @@
         if (post) markMalayalam(post, '.post-title', ['.post-title', '.post-dek', '.gh-content']);
     }
 
+    // A part already under "More in this series" is dropped from the topic's list, which then fills from its spares.
+    function dedupeRelated() {
+        var shown = {};
+        document.querySelectorAll('[data-related-series] .card-title a').forEach(function (a) { shown[a.href] = true; });
+        document.querySelectorAll('[data-related-topic] [data-card]').forEach(function (card) {
+            var a = card.querySelector('.card-title a');
+            if (a && shown[a.href]) card.remove();
+        });
+    }
+
     function menu() {
         var header = document.querySelector('[data-header]');
         var button = document.querySelector('[data-menu-toggle]');
@@ -954,6 +964,7 @@
     fillInitials(document);
     markCards(document);
     markPost();
+    dedupeRelated();
     menu();
     loadMore();
     copyLinks();
