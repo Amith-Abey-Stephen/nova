@@ -1,0 +1,36 @@
+# A throwaway Ghost for the demo build. Its own project name, port and volume keep it away from the
+# Ghost in the theme's dev/compose.yaml, because seeding wipes the site it is pointed at.
+name: nova-demo
+
+services:
+  # Docker would create content/themes as root for the theme mount, and Ghost (as node) could not add Casper there.
+  prepare:
+    image: ghost:6.85.0-alpine
+    user: root
+    entrypoint: ["sh", "-c", "mkdir -p /var/lib/ghost/content/themes && chown node:node /var/lib/ghost/content/themes"]
+    volumes:
+      - content:/var/lib/ghost/content
+
+  ghost:
+    image: ghost:6.85.0-alpine
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    # As root, the image's entrypoint chowns everything under content/ and fails on the read-only theme mount.
+    user: node
+    ports:
+      - "127.0.0.1:2369:2368"
+    environment:
+      # Includes the path the copy is served under on GitHub Pages, so Ghost writes links that work there.
+      url: ${GHOST_URL:?Set GHOST_URL, e.g. http://localhost:2369/nova/}
+      NODE_ENV: development
+      database__client: sqlite3
+      database__connection__filename: /var/lib/ghost/content/data/ghost-demo.db
+      privacy__useGravatar: "false"
+      security__staffDeviceVerification: "false"
+    volumes:
+      - content:/var/lib/ghost/content
+      - ./theme:/var/lib/ghost/content/themes/nova:ro
+
+volumes:
+  content:

@@ -1,0 +1,7 @@
+theme/
+site/
+preview/
+# Left in this folder by master, whose .gitignore covers them there.
+.DS_Store
+node_modules/
+dev/

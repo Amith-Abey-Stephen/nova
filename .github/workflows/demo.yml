@@ -1,0 +1,66 @@
+# Builds a static preview of Nova from master with the live blog's posts, and publishes it to GitHub Pages.
+# Runs on every push to this branch; to rebuild with the latest master, re-run the last run (gh run rerun).
+name: Demo
+
+on:
+  push:
+    branches: [demo]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check out the theme from master
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          path: theme
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Start a throwaway Ghost
+        run: |
+          public="${{ steps.pages.outputs.base_url }}/"
+          path="$(node -p 'new URL(process.argv[1]).pathname' "$public")"
+          echo "PUBLIC_URL=$public" >> "$GITHUB_ENV"
+          echo "GHOST_URL=http://localhost:2369$path" >> "$GITHUB_ENV"
+          GHOST_URL="http://localhost:2369$path" docker compose up -d
+
+      - name: Copy the live blog's public content into it
+        run: |
+          printf 'LOCAL_URL=%s\n' "${GHOST_URL%/}" > theme/dev/.env
+          node --import ./origin.mjs theme/dev/seed.mjs
+
+      - name: Save it as a static site
+        run: node snapshot.mjs
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
