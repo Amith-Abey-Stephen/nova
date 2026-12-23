@@ -1128,6 +1128,10 @@ html:not([data-theme]) .theme-btn { display: none; }
 .gh-content .kg-bookmark-title { font-family: var(--font-display); font-weight: 700; }
 .gh-content .kg-bookmark-thumbnail img { border-radius: 0 11px 11px 0; }
 
+/* Set by main.js on YouTube, Vimeo and similar embeds, with their own shape as the aspect ratio. */
+.gh-content .video-embed { display: block; width: 100%; height: auto; border-radius: 10px; }
+.gh-content .video-embed.is-portrait { width: min(100%, 360px); margin-inline: auto; }
+
 /* ---------- Pages ---------- */
 
 .page-article {

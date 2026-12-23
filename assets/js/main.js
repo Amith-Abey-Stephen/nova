@@ -401,6 +401,22 @@
         });
     }
 
+    // Ghost stores video embeds at the provider's preview size (YouTube's is 200×113). Scale them to the column
+    // at their own shape; CSS can't read the shape from the width and height attributes.
+    function videoEmbeds() {
+        var hosts = /(^|\.)(youtube\.com|youtube-nocookie\.com|vimeo\.com|dailymotion\.com|loom\.com|wistia\.(com|net)|streamable\.com)$/;
+        document.querySelectorAll('.gh-content iframe[width][height]').forEach(function (frame) {
+            var width = frame.getAttribute('width');
+            var height = frame.getAttribute('height');
+            var host = '';
+            try { host = new URL(frame.src).hostname; } catch (e) {}
+            if (!/^\d+$/.test(width) || !/^\d+$/.test(height) || !hosts.test(host)) return;
+            frame.style.aspectRatio = width + ' / ' + height;
+            frame.classList.add('video-embed');
+            if (+height > +width) frame.classList.add('is-portrait');
+        });
+    }
+
     // Each code block gets a bar on top with its language and a Copy button, so the button never covers code.
     function codeBlocks() {
         if (!navigator.clipboard) return;
@@ -893,6 +909,7 @@
     loadMore();
     copyLinks();
     lightbox();
+    videoEmbeds();
     codeBlocks();
     membersModal();
     search();
