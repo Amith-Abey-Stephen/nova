@@ -84,6 +84,10 @@
 .theme-switching,
 .theme-switching * { transition: none !important; }
 
+/* A frame whose page doesn't declare dark support gets an opaque white backdrop in dark mode
+   (white squares behind embeds' rounded corners, white behind Ghost's comments). */
+iframe { color-scheme: light; }
+
 @media (min-width: 760px) and (max-width: 1099px) {
     :root { --gutter: 32px; }
 }
