@@ -1,0 +1,163 @@
+/* Nova's look for Ghost's comments, which draw in a frame with their own stylesheet.
+   main.js adds this file to the frame, gives its <html> the id "nova" and copies the page's colour and font
+   tokens across, so these rules follow light and dark. The hooks are Ghost's data-testid attributes; if an
+   update renames one, that part simply falls back to Ghost's own look. */
+
+#nova,
+#nova .font-sans { font-family: var(--font-text); }
+
+/* Header, like the page's other section titles */
+#nova [data-testid="title"] {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+#nova [data-testid="count"] { font-size: 14px; color: var(--muted); }
+
+/* Signed out: a card like the writer boxes above it */
+#nova [data-testid="cta-box"] {
+    padding: 32px 24px;
+    border: 1px solid var(--card-line);
+    border-radius: 14px;
+    background: var(--card);
+}
+
+#nova [data-testid="cta-box"] h1 {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+#nova [data-testid="cta-box"] p { font-size: 16px; color: var(--body); }
+#nova [data-testid="cta-box"] p:first-of-type { margin-bottom: 22px; }
+#nova [data-testid="cta-box"] p span { font-size: inherit; }
+
+/* Ghost sets these two colours inline from the accent colour. */
+#nova [data-testid="signup-button"] {
+    margin-bottom: 14px;
+    padding: 11px 18px;
+    border-radius: 6px;
+    background: var(--ink) !important;
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+#nova [data-testid="signup-button"]:hover { background: var(--btn-dark-hover) !important; opacity: 1; }
+
+#nova [data-testid="signin-button"] {
+    color: var(--ink) !important;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Writing a comment: the box looks like Nova's form fields */
+#nova [data-testid="form-editor"] {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+}
+
+#nova [data-testid="form"]:focus-within [data-testid="form-editor"] {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+}
+
+#nova .gh-comment-content p.is-editor-empty:first-child::before { color: #8E9098 !important; }
+
+#nova [data-testid="member-name"] { font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+#nova [data-testid="expertise-button"] { color: var(--muted); }
+
+#nova [data-testid="submit-form-button"] {
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#nova [data-testid="submit-form-button"]:not(:disabled) { background: var(--ink); color: var(--bg); }
+#nova [data-testid="submit-form-button"]:not(:disabled):hover { background: var(--btn-dark-hover); filter: none; }
+#nova [data-testid="submit-form-button"]:disabled { background: var(--line-soft); color: var(--muted); }
+
+/* Sorting */
+#nova span:has(> [data-testid="comments-sorting-form"]) { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+#nova [data-testid="comments-sorting-form"] > button {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+#nova :has(> [data-testid="comments-sorting-form-dropdown"]),
+#nova [data-testid="comment-context-menu-inner"] {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 6px 24px var(--shadow, rgba(0, 0, 0, 0.08));
+}
+
+#nova [data-testid="comments-sorting-form-dropdown"] button,
+#nova [data-testid="comment-context-menu-inner"] button { color: var(--text); }
+
+/* A comment */
+#nova [data-testid="comment-component"] h4 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+#nova [data-testid="comment-component"] h4 + div { font-size: 14px; color: var(--muted); }
+
+#nova [data-testid="comment-content"] {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+#nova [data-testid="comment-content"] a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#nova :is([data-testid="like-button"], [data-testid="dislike-button"], [data-testid="reply-button"], [data-testid="more-button"] > button) {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+#nova :is([data-testid="like-button"], [data-testid="dislike-button"], [data-testid="reply-button"], [data-testid="more-button"] > button):hover,
+#nova [data-testid="like-button"][class*="text-black/90"] { color: var(--ink); }
+
+#nova [data-testid="replies-line"],
+#nova [data-testid="animated-comment"] [aria-hidden="true"] { border-color: var(--line); }
+
+#nova [data-testid="avatar"] p { font-family: var(--font-display); }
+
+/* "Load more", "Show more replies" and similar */
+#nova :is([data-testid="pagination-component"], [data-testid="reply-pagination-button"], [data-testid="continue-thread-button"], [data-testid="see-full-discussion"], [data-testid="back-to-parent"]) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+@media (max-width: 600px) {
+    #nova [data-testid="title"] { font-size: 21px; }
+    #nova [data-testid="cta-box"] { padding: 26px 18px; }
+    #nova [data-testid="cta-box"] h1 { font-size: 20px; }
+}

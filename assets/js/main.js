@@ -891,6 +891,51 @@
         });
     }
 
+    // Ghost's comments draw in a frame with their own stylesheet. Add comments.css there, with the page's colour
+    // and font tokens, so they match Nova and follow light and dark.
+    function commentsStyle() {
+        var section = document.querySelector('.post-comments[data-comments-css]');
+        if (!section) return;
+        var tokens = ['--bg', '--card', '--card-line', '--line', '--line-soft', '--ink', '--text', '--body', '--muted',
+            '--link', '--shadow', '--btn-dark-hover', '--font-display', '--font-text'];
+        var fonts = document.querySelectorAll('link[rel="stylesheet"][href*="fonts."]');
+        var frame = null;
+
+        function syncTokens() {
+            var doc = frame && frame.contentDocument;
+            if (!doc) return;
+            var page = getComputedStyle(document.documentElement);
+            tokens.forEach(function (name) {
+                doc.documentElement.style.setProperty(name, page.getPropertyValue(name).trim());
+            });
+        }
+
+        // Runs again on the frame's load: its first, empty document is replaced by the one Ghost renders into.
+        function dress() {
+            var doc = frame.contentDocument;
+            if (!doc || !doc.head || doc.getElementById('nova-comments-css')) return;
+            fonts.forEach(function (link) { doc.head.appendChild(link.cloneNode()); });
+            var sheet = doc.createElement('link');
+            sheet.id = 'nova-comments-css';
+            sheet.rel = 'stylesheet';
+            sheet.href = section.getAttribute('data-comments-css');
+            doc.head.appendChild(sheet);
+            // comments.css scopes its rules under this id, so they win over Ghost's own whatever order they load in.
+            doc.documentElement.id = 'nova';
+            syncTokens();
+        }
+
+        new MutationObserver(function (changes, observer) {
+            frame = section.querySelector('iframe[title="comments-frame"]');
+            if (!frame) return;
+            observer.disconnect();
+            frame.addEventListener('load', dress);
+            dress();
+        }).observe(section, { childList: true, subtree: true });
+
+        new MutationObserver(syncTokens).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+
     // Back to top glides up instead of jumping, and keeps #top out of the address bar.
     function backToTop() {
         var link = document.querySelector('.footer-top');
@@ -914,5 +959,6 @@
     membersModal();
     search();
     theme();
+    commentsStyle();
     backToTop();
 })();

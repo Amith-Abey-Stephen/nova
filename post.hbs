@@ -62,7 +62,7 @@
             </div>
 
             {{#if comments}}
-            <section class="post-comments">
+            <section class="post-comments" data-comments-css="{{asset "css/comments.css"}}">
                 {{comments title="Comments" count=true}}
             </section>
             {{/if}}
