@@ -890,15 +890,29 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 .gh-content {
     font-family: var(--font-text);
     font-size: 17px;
-    line-height: 1.65;
+    line-height: 1.6;
     color: var(--text);
     overflow-wrap: break-word;
 }
 
-.gh-content > * + * { margin-top: 22px; }
-.gh-content > :is(h2, h3, h4) { margin-top: 40px; }
-.gh-content > :is(h2, h3, h4) + * { margin-top: 16px; }
+/* The gaps match the old Ruby theme's, so posts keep the rhythm readers know.
+   Order matters: a heading right after a quote or divider takes the heading's gap, as in Ruby. */
+.gh-content > * + * { margin-top: 27px; }
+.gh-content > :is(blockquote, hr),
+.gh-content > :is(blockquote, hr) + * { margin-top: 41px; }
+.gh-content > .kg-blockquote-alt { margin-top: 61px; }
+.gh-content > h2 { margin-top: 44px; }
+.gh-content > h3 { margin-top: 38px; }
+.gh-content > h4 { margin-top: 32px; }
+.gh-content > :is(h2, h3, h4) + * { margin-top: 14px; }
+.gh-content > :not(.kg-card, table, h2, h3, h4) + :is(.kg-card, table),
+.gh-content > :is(.kg-card, table) + :not(.kg-card, table, h2, h3, h4) { margin-top: 34px; }
+.gh-content > .kg-card + h2 { margin-top: 54px; }
+.gh-content > .kg-card + h3 { margin-top: 48px; }
 .gh-content > :first-child { margin-top: 0; }
+
+/* A link or image straight in the post, like a badge, sits on its own line with the same gaps. */
+.gh-content > :is(a, img) { display: block; width: fit-content; }
 
 .gh-content :is(h2, h3, h4) {
     font-family: var(--font-display);
@@ -988,18 +1002,20 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 
 .gh-content blockquote:not([class]) {
     margin-inline: 0;
+    margin-bottom: 0;
     padding: 2px 0 2px 20px;
     box-shadow: inset 3px 0 0 var(--link);
     color: var(--text);
 }
 
 .gh-content blockquote.kg-blockquote-alt {
-    margin: 36px 0 40px;
+    margin-inline: 0;
+    margin-bottom: 0;
     padding: 0 32px;
     color: var(--muted);
     font-family: var(--font-display);
     font-size: 25px;
-    line-height: 1.45;
+    line-height: 1.7;
     font-style: normal;
     font-weight: 500;
     letter-spacing: -0.01em;
@@ -1020,7 +1036,7 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 
 .gh-content hr {
     height: 1px;
-    margin-block: 40px;
+    margin-bottom: 0;
     border: 0;
     background: var(--line);
 }
