@@ -22,6 +22,7 @@
         </nav>
         <div class="header-actions">
             <button class="icon-btn search-btn" type="button" data-ghost-search aria-label="Search">{{> icons/search}}</button>
+            <button class="icon-btn theme-btn" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle>{{> icons/moon}}{{> icons/sun}}</button>
             {{#if @site.members_enabled}}
                 {{#if @member}}
                     <a class="header-link" href="#/portal/account" data-portal="account">Account</a>

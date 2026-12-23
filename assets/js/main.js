@@ -829,6 +829,49 @@
         });
     }
 
+    // The header button switches light and dark. A choice that matches the device's setting is forgotten, so
+    // the blog goes back to following the device; any other choice is remembered on this device.
+    function theme() {
+        var root = document.documentElement;
+        var system = window.matchMedia('(prefers-color-scheme: dark)');
+        var buttons = document.querySelectorAll('[data-theme-toggle]');
+
+        function systemTheme() { return system.matches ? 'dark' : 'light'; }
+        function saved() {
+            try { return localStorage.getItem('nova-theme'); } catch (e) { return null; }
+        }
+
+        function apply(mode) {
+            // Without this, every card's colour transition would animate at once.
+            root.classList.add('theme-switching');
+            root.setAttribute('data-theme', mode);
+            buttons.forEach(function (button) {
+                button.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+                button.title = mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+            });
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { root.classList.remove('theme-switching'); });
+            });
+        }
+
+        apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                try {
+                    if (next === systemTheme()) localStorage.removeItem('nova-theme');
+                    else localStorage.setItem('nova-theme', next);
+                } catch (e) {}
+                apply(next);
+            });
+        });
+
+        system.addEventListener('change', function () {
+            if (!saved()) apply(systemTheme());
+        });
+    }
+
     // Back to top glides up instead of jumping, and keeps #top out of the address bar.
     function backToTop() {
         var link = document.querySelector('.footer-top');
@@ -850,5 +893,6 @@
     codeBlocks();
     membersModal();
     search();
+    theme();
     backToTop();
 })();

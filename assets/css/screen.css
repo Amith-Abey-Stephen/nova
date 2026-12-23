@@ -37,11 +37,52 @@
     --footer-bg: #F7F7F5;
     --card-line-hover: #C9CBC4;
     --btn-dark-hover: #2B2E35;
+    --night-line: var(--night);
     --on-pastel: #15171C;
     --error: #B42318;
     --shadow: rgba(21, 23, 28, 0.06);
     --backdrop: rgba(21, 23, 28, 0.55);
+    color-scheme: light;
 }
+
+/* Set on <html> by the script in default.hbs, from the reader's choice or their device's setting.
+   Screen only: printed pages keep the light colours, since browsers drop dark backgrounds when printing. */
+@media screen {
+    :root[data-theme="dark"] {
+        --bg: #131417;
+        --card: #1A1C20;
+        --card-line: #2B2E34;
+        --line: #34373E;
+        --line-soft: #24272C;
+        --ink: #F1F1EC;
+        --body: #C3C5BF;
+        --text: #DEDFDA;
+        --muted: #9B9EA5;
+        --chip: #2B2E34;
+        /* Raised a little above the page, with an edge, so the subscribe box and code blocks still stand out. */
+        --night: #1E2126;
+        --night-2: #2B2E35;
+        --night-muted: #A9ACA6;
+        --on-night: #F1F1EC;
+        --night-line: #2E3137;
+        --tag-default: #8B8D87;
+        /* Lightened instead of darkened, to stay readable on the dark page. */
+        --link: color-mix(in srgb, var(--ghost-accent-color, #4D90FF) 65%, #FFFFFF);
+        --mix-base: #1A1C20;
+        --mark: color-mix(in srgb, var(--sand) 30%, #1A1C20);
+        --footer-bg: #0F1013;
+        --card-line-hover: #4A4E56;
+        --btn-dark-hover: #D4D5CF;
+        --error: #F97066;
+        --shadow: rgba(0, 0, 0, 0.3);
+        --backdrop: rgba(0, 0, 0, 0.6);
+        color-scheme: dark;
+    }
+}
+
+/* Switching themes changes every colour at once; animating them all would look like a flicker. */
+.theme-switching,
+.theme-switching * { transition: none !important; }
 
 @media (min-width: 760px) and (max-width: 1099px) {
     :root { --gutter: 32px; }
@@ -290,6 +331,12 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 }
 
 .icon-btn:hover { border-color: var(--ink); }
+
+/* The moon offers dark, the sun offers light. Without the script there's no theme to switch, so no button. */
+.theme-btn .icon-sun,
+[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+html:not([data-theme]) .theme-btn { display: none; }
 .menu-btn { display: none; }
 .menu-open, .menu-close { display: inline-flex; }
 .menu-close { display: none; }
@@ -937,6 +984,7 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 .gh-content pre {
     overflow-x: auto;
     padding: 16px 18px;
+    border: 1px solid var(--night-line);
     border-radius: 10px;
     background: var(--night);
     color: #E8E9E4;
@@ -950,11 +998,12 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
 /* Added by main.js: a bar with the language and a Copy button above each code block. */
 .gh-content .code-block {
     overflow: hidden;
+    border: 1px solid var(--night-line);
     border-radius: 10px;
     background: var(--night);
 }
 
-.gh-content .code-block pre { margin: 0; padding-top: 6px; border-radius: 0; }
+.gh-content .code-block pre { margin: 0; padding-top: 6px; border: 0; border-radius: 0; }
 
 .code-bar {
     display: flex;
@@ -1423,6 +1472,7 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
     justify-content: space-between;
     gap: 24px;
     padding: 28px 32px;
+    border: 1px solid var(--night-line);
     border-radius: 14px;
     background: var(--night);
     color: var(--on-night);
