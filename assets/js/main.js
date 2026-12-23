@@ -1,7 +1,8 @@
 (function () {
     'use strict';
 
-    // Ghost has no language field, so Malayalam posts are recognised by the script of their title.
+    // Ghost has no language field. A Malayalam post carries the Malayalam tag (is-ml on cards, tag-malayalam
+    // on the post page); an untagged post still counts when its title is in Malayalam script.
     var MALAYALAM = /[\u0D00-\u0D7F]/;
 
     function fillInitials(root) {
@@ -19,7 +20,8 @@
 
     function markMalayalam(scope, titleSelector, textSelectors) {
         var title = scope.querySelector(titleSelector);
-        if (!title || !MALAYALAM.test(title.textContent)) return;
+        var tagged = scope.classList.contains('is-ml') || scope.classList.contains('tag-malayalam');
+        if (!tagged && !(title && MALAYALAM.test(title.textContent))) return;
         scope.classList.add('is-ml');
         textSelectors.forEach(function (sel) {
             scope.querySelectorAll(sel).forEach(function (el) {

@@ -1,6 +1,6 @@
 {{!-- variant: "" (grid), "lead" or "side". label: optional kicker shown before the topic pill.
      The title is a heading and the card's only link; the link stretches over the whole card. --}}
-<article class="card{{#if variant}} card--{{variant}}{{/if}}{{#if featured}} is-featured{{/if}}{{#unless feature_image}} no-cover{{/unless}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-card>
+<article class="card{{#if variant}} card--{{variant}}{{/if}}{{#if featured}} is-featured{{/if}}{{#unless feature_image}} no-cover{{/unless}}{{#foreach tags}}{{#match slug "malayalam"}} is-ml{{/match}}{{/foreach}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-card>
     <div class="card-link">
         <span class="card-cover">
             {{#if feature_image}}
