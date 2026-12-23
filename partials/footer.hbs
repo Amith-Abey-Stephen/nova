@@ -19,7 +19,7 @@
             {{!-- Inside @site, social_url reads the site's accounts, not the author's on an author page --}}
             {{#with @site}}
             <ul class="nav">
-                {{#if twitter}}<li><a href="{{social_url type="twitter"}}" rel="noopener" target="_blank">{{> icons/x}}<span>X</span></a></li>{{/if}}
+                {{#if twitter}}<li><a href="{{social_url type="twitter"}}" rel="noopener" target="_blank">{{> icons/x}}<span>X (Twitter)</span></a></li>{{/if}}
                 {{#if linkedin}}<li><a href="{{social_url type="linkedin"}}" rel="noopener" target="_blank">{{> icons/linkedin}}<span>LinkedIn</span></a></li>{{/if}}
                 {{#if instagram}}<li><a href="{{social_url type="instagram"}}" rel="noopener" target="_blank">{{> icons/instagram}}<span>Instagram</span></a></li>{{/if}}
                 {{#if bluesky}}<li><a href="{{social_url type="bluesky"}}" rel="noopener" target="_blank">{{> icons/bluesky}}<span>Bluesky</span></a></li>{{/if}}
