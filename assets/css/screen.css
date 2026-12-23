@@ -382,6 +382,15 @@ html:not([data-theme]) .theme-btn { display: none; }
     .nav-members .btn { flex: 1; }
 }
 
+/* The narrowest phones need a little room back, or the site's name gets cut off. */
+@media (max-width: 359px) {
+    .header-inner { gap: 8px; }
+    .brand { gap: 8px; }
+    .brand-name { font-size: 18px; }
+    .header-actions { gap: 0; }
+    .icon-btn { width: 40px; }
+}
+
 /* ---------- Post cards ---------- */
 
 .card {
