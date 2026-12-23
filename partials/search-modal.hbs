@@ -1,0 +1,13 @@
+{{!-- Nova's search popup, used in place of Ghost's own. main.js fills it from the Content API the first time it opens. --}}
+<dialog class="search-modal" aria-label="Search" data-search-dialog>
+    <div class="search-bar">
+        {{> icons/search}}
+        <input class="search-input" type="text" name="q" inputmode="search" placeholder="Search posts, topics and writers" aria-label="Search"
+            role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list"
+            autocomplete="off" spellcheck="false" enterkeyhint="go" data-search-input>
+        <button class="search-close" type="button" aria-label="Close search" data-search-close><kbd>Esc</kbd>{{> icons/close}}</button>
+    </div>
+    <p class="search-status" role="status" data-search-status></p>
+    <div class="search-body" id="search-results" role="listbox" aria-label="Results" data-search-results></div>
+    <p class="search-keys" aria-hidden="true"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>&crarr;</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+</dialog>

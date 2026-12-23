@@ -29,7 +29,8 @@ Shared pieces (header, footer, cards, icons, the Subscribe and Sign in popup) ar
 - **Images and galleries** in a post open full screen on click. A gallery pages through its own images, with arrows, the keyboard or a swipe. Click, double-tap or pinch to zoom in, and drag to look around.
 - **Code blocks** get a bar showing the language, if the writer set one, and a Copy button.
 - **Fonts** are Red Hat Display for headings, Red Hat Text for reading and Red Hat Mono for code, loaded from Google Fonts. A heading or body font picked in Ghost's Design settings overrides the first two.
-- **Subscribe and Sign in** open Nova's own popup and only show when membership is on. Ghost's sign-up and sign-in links (`#/portal/signup`, `#/portal/signin`) and the comments' sign-up buttons open it too. Ghost sends the emails as usual. The Account page for signed-in members, the search box and comments are still Ghost's own; they follow the accent colour set in Ghost.
+- **Subscribe and Sign in** open Nova's own popup and only show when membership is on. Ghost's sign-up and sign-in links (`#/portal/signup`, `#/portal/signin`) and the comments' sign-up buttons open it too. Ghost sends the emails as usual. The Account page for signed-in members and comments are still Ghost's own; they follow the accent colour set in Ghost.
+- **Search** opens Nova's own popup from the search button, ⌘K (Ctrl+K on Windows and Linux) or a `#/search` link. It searches post titles, excerpts and writers, lists matching topics and writers too, and loads everything from Ghost's Content API the first time it opens.
 - **The footer** shows the site description, the primary and secondary navigation and the site's social profiles from Ghost's settings, with a Back to top button at the bottom.
 
 ## Working on it locally

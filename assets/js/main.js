@@ -517,6 +517,318 @@
         });
     }
 
+    // Search opens Nova's popup in place of Ghost's. Ghost's search script stays on the page, so the key and
+    // site address come from its tag; without that tag, or without <dialog>, the button stays Ghost's.
+    function search() {
+        var dialog = document.querySelector('[data-search-dialog]');
+        var ghost = document.querySelector('script[data-sodo-search][data-key]');
+        if (!dialog || !ghost || typeof dialog.showModal !== 'function') return;
+
+        var api = ghost.getAttribute('data-sodo-search').replace(/\/?$/, '/') + 'ghost/api/content/';
+        var key = encodeURIComponent(ghost.getAttribute('data-key'));
+        var input = dialog.querySelector('[data-search-input]');
+        var results = dialog.querySelector('[data-search-results]');
+        var status = dialog.querySelector('[data-search-status]');
+        var buttons = document.querySelectorAll('[data-ghost-search]');
+        var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var data = null;
+        var loading = null;
+        var failed = false;
+        var options = [];
+        var active = -1;
+        var opener = null;
+
+        function get(path) {
+            return fetch(api + path + '&key=' + key).then(function (res) {
+                if (!res.ok) throw new Error('Content API ' + res.status);
+                return res.json();
+            });
+        }
+
+        // The API hands out at most 100 posts at a time.
+        function posts(page, list) {
+            return get('posts/?limit=100&page=' + page + '&fields=title,url,excerpt,published_at&include=authors').then(function (res) {
+                list = list.concat(res.posts);
+                return res.meta.pagination.next ? posts(res.meta.pagination.next, list) : list;
+            });
+        }
+
+        function load() {
+            if (!loading) {
+                failed = false;
+                loading = Promise.all([
+                    posts(1, []),
+                    get('tags/?limit=100&filter=visibility:public&include=count.posts'),
+                    get('authors/?limit=100&include=count.posts')
+                ]).then(function (res) {
+                    function hasPosts(item) { return item.count && item.count.posts > 0; }
+                    function byCount(a, b) { return b.count - a.count; }
+                    data = {
+                        posts: res[0].map(function (p) {
+                            var excerpt = (p.excerpt || '').replace(/\s+/g, ' ').trim();
+                            var writer = p.authors && p.authors[0] ? p.authors[0].name : '';
+                            // The API gives dates in the blog's time zone; reading the digits keeps the day the cards show.
+                            var ymd = p.published_at.slice(0, 10).split('-');
+                            return {
+                                title: p.title, url: p.url, excerpt: excerpt, writer: writer,
+                                date: +ymd[2] + ' ' + MONTHS[ymd[1] - 1] + ' ' + ymd[0],
+                                time: Date.parse(p.published_at),
+                                t: p.title.toLowerCase(), e: excerpt.toLowerCase(), w: writer.toLowerCase()
+                            };
+                        }),
+                        tags: res[1].tags.filter(hasPosts).map(function (t) {
+                            return { name: t.name, url: t.url, color: t.accent_color, count: t.count.posts, n: t.name.toLowerCase() };
+                        }).sort(byCount),
+                        writers: res[2].authors.filter(hasPosts).map(function (a) {
+                            return { name: a.name, url: a.url, image: a.profile_image, count: a.count.posts, n: a.name.toLowerCase() };
+                        }).sort(byCount)
+                    };
+                }).catch(function () {
+                    loading = null;
+                    failed = true;
+                });
+            }
+            return loading;
+        }
+
+        function find(query) {
+            var words = query.toLowerCase().split(/\s+/).filter(Boolean);
+            function hasAll(text) {
+                return words.every(function (w) { return text.indexOf(w) > -1; });
+            }
+            var found = [];
+            data.posts.forEach(function (p) {
+                if (!hasAll(p.t + ' ' + p.e + ' ' + p.w)) return;
+                // Title hits rank first, a hit at the start of a word above one inside it; excerpt and writer hits follow.
+                var score = 0;
+                words.forEach(function (w) {
+                    var i = p.t.indexOf(w);
+                    if (i > -1) score += i === 0 || /[\s\-:'"‘“(]/.test(p.t.charAt(i - 1)) ? 6 : 4;
+                    else if (p.e.indexOf(w) > -1) score += 1;
+                });
+                if (words.length > 1 && p.t.indexOf(words.join(' ')) > -1) score += 10;
+                found.push({ post: p, score: score });
+            });
+            found.sort(function (a, b) { return b.score - a.score || b.post.time - a.post.time; });
+            return {
+                words: words,
+                posts: found.map(function (f) { return f.post; }),
+                tags: data.tags.filter(function (t) { return hasAll(t.n); }).slice(0, 6),
+                writers: data.writers.filter(function (a) { return hasAll(a.n); }).slice(0, 6)
+            };
+        }
+
+        function el(tag, className, text) {
+            var node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text) node.textContent = text;
+            return node;
+        }
+
+        // Builds the text with each matched word wrapped in <mark>, without ever parsing it as HTML.
+        function highlight(node, text, words) {
+            if (MALAYALAM.test(text)) node.setAttribute('lang', 'ml');
+            if (!words.length) { node.textContent = text; return node; }
+            var pattern = new RegExp('(' + words.map(function (w) {
+                return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }).join('|') + ')', 'gi');
+            text.split(pattern).forEach(function (part, i) {
+                node.appendChild(i % 2 ? el('mark', '', part) : document.createTextNode(part));
+            });
+            return node;
+        }
+
+        // Starts the excerpt near its first match, so the match shows within two lines.
+        function snippet(post, words) {
+            var at = -1;
+            words.forEach(function (w) {
+                var i = post.e.indexOf(w);
+                if (i > -1 && (at < 0 || i < at)) at = i;
+            });
+            if (at < 70) return post.excerpt;
+            var start = post.excerpt.lastIndexOf(' ', at - 40);
+            return '…' + post.excerpt.slice(start + 1);
+        }
+
+        function option(node, href) {
+            node.href = href;
+            node.id = 'search-option-' + options.length;
+            node.setAttribute('role', 'option');
+            node.setAttribute('aria-selected', 'false');
+            options.push(node);
+            return node;
+        }
+
+        function group(label, className) {
+            var section = el('div', 'search-group');
+            var heading = el('p', 'label', label);
+            heading.id = 'search-group-' + label.toLowerCase();
+            section.setAttribute('role', 'group');
+            section.setAttribute('aria-labelledby', heading.id);
+            section.appendChild(heading);
+            var list = el('div', className);
+            section.appendChild(list);
+            results.appendChild(section);
+            return list;
+        }
+
+        function topicChips(tags, words) {
+            if (!tags.length) return;
+            var list = group('Topics', 'search-chips');
+            tags.forEach(function (t) {
+                var chip = option(el('a', 'chip'), t.url);
+                if (t.color) chip.style.setProperty('--tag', t.color);
+                chip.appendChild(el('span', 'dot'));
+                chip.appendChild(highlight(el('span'), t.name, words));
+                list.appendChild(chip);
+            });
+        }
+
+        function render() {
+            var query = input.value.trim();
+            results.textContent = '';
+            options = [];
+            active = -1;
+            input.removeAttribute('aria-activedescendant');
+            status.classList.remove('sr-only');
+
+            if (!data) {
+                status.textContent = failed ? 'Search couldn’t load. Check your connection, then type again to retry.' : 'Loading posts…';
+            } else if (!query) {
+                status.textContent = 'Search ' + data.posts.length + ' posts by title, topic or writer.';
+                topicChips(data.tags.slice(0, 8), []);
+            } else {
+                var found = find(query);
+                topicChips(found.tags, found.words);
+                if (found.writers.length) {
+                    var writers = group('Writers', 'search-chips');
+                    found.writers.forEach(function (a) {
+                        var chip = option(el('a', 'chip search-writer'), a.url);
+                        if (a.image) {
+                            var img = el('img', 'search-avatar');
+                            img.src = a.image;
+                            img.alt = '';
+                            img.loading = 'lazy';
+                            chip.appendChild(img);
+                        }
+                        chip.appendChild(highlight(el('span'), a.name, found.words));
+                        writers.appendChild(chip);
+                    });
+                }
+                if (found.posts.length) {
+                    var list = group('Posts', 'search-posts');
+                    found.posts.slice(0, 20).forEach(function (p) {
+                        var row = option(el('a', 'search-post'), p.url);
+                        row.appendChild(highlight(el('span', 'search-post-title'), p.title, found.words));
+                        if (p.excerpt) row.appendChild(highlight(el('span', 'search-post-excerpt'), snippet(p, found.words), found.words));
+                        row.appendChild(el('span', 'search-post-meta', (p.writer ? p.writer + ' · ' : '') + p.date));
+                        list.appendChild(row);
+                    });
+                }
+                var total = found.posts.length;
+                if (!options.length) {
+                    status.textContent = 'Nothing matches “' + query + '”. Try another word.';
+                } else {
+                    status.textContent = total > 20 ? 'Showing 20 of ' + total + ' posts. Add a word to narrow it down.' : total + (total === 1 ? ' post' : ' posts') + ' found.';
+                    if (total <= 20) status.classList.add('sr-only');
+                }
+            }
+            input.setAttribute('aria-expanded', options.length ? 'true' : 'false');
+            if (query && options.length) setActive(0);
+        }
+
+        function setActive(i) {
+            if (!options.length) return;
+            i = (i + options.length) % options.length;
+            if (options[active]) {
+                options[active].classList.remove('is-active');
+                options[active].setAttribute('aria-selected', 'false');
+            }
+            active = i;
+            options[i].classList.add('is-active');
+            options[i].setAttribute('aria-selected', 'true');
+            input.setAttribute('aria-activedescendant', options[i].id);
+            options[i].scrollIntoView({ block: 'nearest' });
+        }
+
+        function open(trigger) {
+            if (dialog.open) return;
+            opener = trigger || document.activeElement;
+            dialog.showModal();
+            input.focus();
+            input.select();
+            render();
+            if (!data) load().then(render);
+        }
+
+        function clearHash() {
+            history.replaceState(history.state, '', location.pathname + location.search);
+        }
+
+        function isSearchHash() {
+            return /^#\/search\/?(\?.*)?$/.test(location.hash);
+        }
+
+        // Ghost's search script finds its buttons by this attribute when clicked, so removing it hands them to Nova.
+        buttons.forEach(function (button) {
+            button.removeAttribute('data-ghost-search');
+            button.setAttribute('aria-haspopup', 'dialog');
+            button.addEventListener('click', function () { open(button); });
+            button.addEventListener('pointerenter', load, { once: true });
+        });
+
+        // Capture runs ahead of Ghost's own Cmd/Ctrl+K and #/search listeners, which this file loads before.
+        document.addEventListener('keydown', function (e) {
+            if (!e.key || e.key.toLowerCase() !== 'k' || !(e.metaKey || (!isMac && e.ctrlKey))) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (dialog.open) dialog.close();
+            else if (!document.querySelector('dialog[open]')) open();
+        }, true);
+
+        window.addEventListener('hashchange', function (e) {
+            if (!isSearchHash()) return;
+            e.stopImmediatePropagation();
+            clearHash();
+            open();
+        }, true);
+
+        if (isSearchHash()) {
+            clearHash();
+            open();
+        }
+
+        input.addEventListener('input', function () {
+            if (failed) load().then(render);
+            render();
+        });
+
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActive(active + (e.key === 'ArrowDown' ? 1 : -1));
+            } else if (e.key === 'Enter' && options[active]) {
+                e.preventDefault();
+                location.href = options[active].href;
+            }
+        });
+
+        results.addEventListener('pointermove', function (e) {
+            var hit = e.target.closest('[role="option"]');
+            if (hit && options.indexOf(hit) !== active) setActive(options.indexOf(hit));
+        });
+
+        dialog.querySelector('[data-search-close]').addEventListener('click', function () { dialog.close(); });
+        // A click on the dimmed backdrop lands on the dialog itself.
+        dialog.addEventListener('click', function (e) {
+            if (e.target === dialog) dialog.close();
+        });
+        dialog.addEventListener('close', function () {
+            if (opener && opener.focus) opener.focus({ preventScroll: true });
+        });
+    }
+
     // Back to top glides up instead of jumping, and keeps #top out of the address bar.
     function backToTop() {
         var link = document.querySelector('.footer-top');
@@ -537,5 +849,6 @@
     lightbox();
     codeBlocks();
     membersModal();
+    search();
     backToTop();
 })();

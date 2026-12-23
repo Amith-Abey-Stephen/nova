@@ -25,7 +25,8 @@
         {{> footer}}
     </div>
     {{> members-modal}}
-    {{!-- Not deferred: it has to run before Portal's deferred script to take over #/portal links. --}}
+    {{> search-modal}}
+    {{!-- Not deferred: it has to run before the deferred Portal and search scripts to take over their links. --}}
     <script src="{{asset "js/main.js"}}"></script>
     {{ghost_foot}}
 </body>
