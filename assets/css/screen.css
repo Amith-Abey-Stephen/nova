@@ -391,6 +391,7 @@ html:not([data-theme]) .theme-btn { display: none; }
 }
 
 .card-link {
+    position: relative;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -407,6 +408,13 @@ html:not([data-theme]) .theme-btn { display: none; }
     box-shadow: 0 6px 24px var(--shadow);
     color: var(--ink);
 }
+
+/* The title's link stretches over the whole card, so the card clicks through, and its focus ring goes round the card. */
+.card-title a,
+.card-title a:hover { color: inherit; }
+.card-title a::after { content: ""; position: absolute; inset: 0; }
+.card-title a:focus-visible { outline: none; }
+.card-link:has(.card-title a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .card-cover {
     position: relative;
@@ -1341,6 +1349,7 @@ html:not([data-theme]) .theme-btn { display: none; }
 }
 
 .topic-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1356,6 +1365,13 @@ html:not([data-theme]) .theme-btn { display: none; }
     box-shadow: 0 6px 24px var(--shadow);
     color: var(--ink);
 }
+
+/* Like post cards: the name's link covers the card. */
+.topic-name a,
+.topic-name a:hover { color: inherit; }
+.topic-name a::after { content: ""; position: absolute; inset: 0; }
+.topic-name a:focus-visible { outline: none; }
+.topic-card:has(.topic-name a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .topic-cover { display: block; height: 160px; background: var(--chip); }
 .topic-cover img { width: 100%; height: 100%; object-fit: cover; }

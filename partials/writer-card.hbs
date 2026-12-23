@@ -4,7 +4,7 @@
         {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="s"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
     </a>
     <div class="writer-card-head">
-        <a class="writer-card-name" href="{{url}}">{{name}}</a>
+        <h2 class="writer-card-name"><a href="{{url}}">{{name}}</a></h2>
         {{#if location}}<span class="writer-card-loc">{{location}}</span>{{/if}}
         <span class="writer-card-stats"><b>{{count.posts}}</b> {{#match count.posts 1}}post{{else}}posts{{/match}}{{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}} · since <b>{{date format="YYYY"}}</b>{{/foreach}}{{/get}}</span>
     </div>

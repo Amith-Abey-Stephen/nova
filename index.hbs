@@ -1,7 +1,11 @@
 {{!< default}}
 
+{{!-- The page's main heading. Hidden, because the header already shows the name. --}}
+<h1 class="sr-only">{{@site.title}}</h1>
+
 {{#is "home"}}
 <section class="wrap top">
+    <h2 class="sr-only">Latest posts</h2>
     {{#foreach posts limit="1"}}
         {{> post-card variant="lead" label="Latest"}}
     {{/foreach}}

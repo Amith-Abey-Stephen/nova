@@ -1,6 +1,7 @@
-{{!-- variant: "" (grid), "lead" or "side". label: optional kicker shown before the topic pill. --}}
+{{!-- variant: "" (grid), "lead" or "side". label: optional kicker shown before the topic pill.
+     The title is a heading and the card's only link; the link stretches over the whole card. --}}
 <article class="card{{#if variant}} card--{{variant}}{{/if}}{{#if featured}} is-featured{{/if}}{{#unless feature_image}} no-cover{{/unless}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-card>
-    <a class="card-link" href="{{url}}">
+    <div class="card-link">
         <span class="card-cover">
             {{#if feature_image}}
                 <img src="{{img_url feature_image size="m"}}"
@@ -12,14 +13,14 @@
             {{/if}}
             {{#if featured}}<span class="badge">{{> icons/star}}Featured</span>{{/if}}
         </span>
-        <span class="card-body">
+        <div class="card-body">
             <span class="card-meta">
                 {{#if label}}<span class="label">{{label}}</span>{{/if}}
                 {{#if primary_tag}}<span class="pill">{{primary_tag.name}}</span>{{/if}}
                 <span class="pill pill-outline pill-ml" lang="ml" hidden>മലയാളം</span>
                 <span class="card-mins">{{reading_time minute="1 min" minutes="% min"}}</span>
             </span>
-            <span class="card-title">{{title}}</span>
+            <h3 class="card-title"><a href="{{url}}">{{title}}</a></h3>
             <span class="card-excerpt">{{excerpt words="40"}}</span>
             <span class="card-spacer"></span>
             <span class="byline">
@@ -31,6 +32,6 @@
                 <span class="byline-name">{{authors separator=" & " autolink="false"}}</span>
                 <time class="byline-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
             </span>
-        </span>
-    </a>
+        </div>
+    </div>
 </article>
