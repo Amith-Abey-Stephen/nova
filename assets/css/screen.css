@@ -1092,6 +1092,8 @@ html:not([data-theme]) .theme-btn { display: none; }
 
 .gh-content figure { margin-inline: 0; }
 .gh-content img { border-radius: 10px; }
+/* An image narrower than its card sits in the middle, as in Ghost's editor. */
+.gh-content .kg-image-card img { margin-inline: auto; }
 
 .gh-content figcaption {
     margin-top: 14px;
@@ -1159,6 +1161,12 @@ html:not([data-theme]) .theme-btn { display: none; }
 /* Set by main.js on YouTube, Vimeo and similar embeds, with their own shape as the aspect ratio. */
 .gh-content .video-embed { display: block; width: 100%; height: auto; border-radius: 10px; }
 .gh-content .video-embed.is-portrait { width: min(100%, 360px); margin-inline: auto; }
+
+/* Other embeds sit in the middle and never run past the column. A fixed-size one, such as a GIF,
+   keeps its shape as it narrows (sized-embed, set by main.js). */
+.gh-content .kg-embed-card { display: flex; flex-direction: column; align-items: center; }
+.gh-content iframe { max-width: 100%; }
+.gh-content .sized-embed { height: auto; }
 
 /* ---------- Pages ---------- */
 

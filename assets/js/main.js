@@ -446,7 +446,14 @@
             var height = frame.getAttribute('height');
             var host = '';
             try { host = new URL(frame.src).hostname; } catch (e) {}
-            if (!/^\d+$/.test(width) || !/^\d+$/.test(height) || !hosts.test(host)) return;
+            if (!/^\d+$/.test(width) || !/^\d+$/.test(height)) return;
+            if (!hosts.test(host)) {
+                // A fixed-size embed card (a GIF, say) narrows with its shape; an iframe in an HTML card keeps its height.
+                if (!frame.closest('.kg-embed-card')) return;
+                frame.style.aspectRatio = width + ' / ' + height;
+                frame.classList.add('sized-embed');
+                return;
+            }
             frame.style.aspectRatio = width + ' / ' + height;
             frame.classList.add('video-embed');
             if (+height > +width) frame.classList.add('is-portrait');
