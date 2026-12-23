@@ -4,6 +4,11 @@
   "demo": "https://blog.inovuslabs.org",
   "version": "0.1.0",
   "license": "MIT",
+  "author": {
+    "name": "Arjun Krishna",
+    "email": "44474792+decoded-cipher@users.noreply.github.com",
+    "url": "https://github.com/decoded-cipher"
+  },
   "engines": {
     "ghost": ">=6.0.0"
   },
