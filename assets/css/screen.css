@@ -1020,7 +1020,8 @@ html:not([data-theme]) .theme-btn { display: none; }
     line-height: 1.6;
 }
 
-.gh-content pre code { font-size: inherit; }
+/* The browser gives code its own monospace font, so without this a block's code skips Red Hat Mono. */
+.gh-content pre code { font-family: inherit; font-size: inherit; }
 
 /* Added by main.js: a bar with the language and a Copy button above each code block. */
 .gh-content .code-block {
