@@ -1,24 +1,41 @@
-{{!-- Topics as large words over four of the picked topic's posts. The first topic is filled in here; main.js fetches
-     the others from their own pages, and without it each word is a link to that page. --}}
+{{!-- A list of topics beside a stage with the picked topic's posts. The biggest topic is filled in here; main.js turns
+     the list into tabs and fetches the others from their own pages. Without it each topic is a link to its page.
+     Six posts are rendered and three shown: main.js drops the ones already at the top of the home page. --}}
 {{#get "tags" limit="100" filter="slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc" as |topics|}}
-{{#foreach topics limit="1"}}
-<section class="explore" id="explore"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}} data-explore>
-    <div class="wrap">
-        <div class="explore-head">
-            <h2 class="display-title">Explore by topic</h2>
-            <a class="btn btn-dark" href="{{url}}" data-explore-all>See all {{count.posts}}</a>
+{{#if topics}}
+<section class="wrap explore" id="explore" data-explore>
+    <div class="explore-head">
+        <div>
+            <h2 class="display-title" id="explore-title">Explore by topic</h2>
+            <p>Pick a topic to see what’s been written.</p>
         </div>
-{{/foreach}}
-        <nav class="explore-topics" aria-label="Explore by topic">
+        <a class="btn btn-soft" href="{{@site.url}}/tags/">All topics</a>
+    </div>
+    <div class="explore-layout">
+        <div class="explore-topics" aria-labelledby="explore-title" data-explore-topics>
             {{#foreach topics}}{{#if count.posts}}
-            <a href="{{url}}" data-explore-topic data-count="{{count.posts}}"{{#if accent_color}} data-color="{{accent_color}}"{{/if}}{{#if @first}} aria-current="true"{{/if}}>{{name}}</a>
+            <a class="explore-topic" href="{{url}}" id="topic-{{slug}}" data-count="{{count.posts}}" data-description="{{description}}"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}{{#if @first}} aria-current="true"{{/if}}>
+                <span class="explore-mark" aria-hidden="true"></span>
+                <span class="explore-name">{{name}}</span>
+                <span class="explore-count">{{count.posts}}<span class="sr-only"> {{#match count.posts 1}}post{{else}}posts{{/match}}</span></span>
+            </a>
             {{/if}}{{/foreach}}
-        </nav>
-{{#foreach topics limit="1"}}
-        <div class="card-row" data-explore-posts>
-            {{#get "posts" filter="tag:{{slug}}" limit="4" include="tags,authors" as |picks|}}{{#foreach picks}}{{> post-card}}{{/foreach}}{{/get}}
         </div>
+        {{#foreach topics limit="1"}}
+        <div class="explore-stage" id="explore-stage"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}} data-explore-stage>
+            <div class="explore-intro">
+                <div>
+                    <h3 data-explore-name>{{name}}</h3>
+                    <p data-explore-description{{#unless description}} hidden{{/unless}}>{{description}}</p>
+                </div>
+                <a class="btn btn-dark" href="{{url}}" data-explore-all>{{plural count.posts empty="See all" singular="See the post" plural="See all % posts"}}</a>
+            </div>
+            <div class="card-row" data-explore-posts>
+                {{#get "posts" filter="tag:{{slug}}" limit="6" include="tags,authors" as |picks|}}{{#foreach picks}}{{> post-card}}{{/foreach}}{{/get}}
+            </div>
+        </div>
+        {{/foreach}}
     </div>
 </section>
-{{/foreach}}
+{{/if}}
 {{/get}}

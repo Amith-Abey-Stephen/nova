@@ -354,36 +354,110 @@
         });
     }
 
-    // Explore by topic: picking a word shows four of its posts and gives the band its colour.
+    // Explore by topic: the list works as tabs, and picking a topic puts three of its posts on the stage beside it.
     function explore() {
-        var band = document.querySelector('[data-explore]');
-        if (!band) return;
-        var row = band.querySelector('[data-explore-posts]');
-        var all = band.querySelector('[data-explore-all]');
-        var picked = null;
+        var box = document.querySelector('[data-explore]');
+        if (!box) return;
+        var list = box.querySelector('[data-explore-topics]');
+        var stage = box.querySelector('[data-explore-stage]');
+        var row = box.querySelector('[data-explore-posts]');
+        var name = box.querySelector('[data-explore-name]');
+        var description = box.querySelector('[data-explore-description]');
+        var all = box.querySelector('[data-explore-all]');
+        var tabs = Array.prototype.slice.call(list.children);
+        var picked = tabs[0];
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!picked) return;
 
-        band.querySelectorAll('[data-explore-topic]').forEach(function (link) {
-            link.addEventListener('click', function (e) {
+        // Posts from the top of the page go to the back, so the stage has something new when the topic has enough.
+        var seen = {};
+        document.querySelectorAll('.top .card-title a').forEach(function (a) { seen[a.href] = true; });
+        function choose(cards) {
+            function isSeen(card) { return seen[card.querySelector('.card-title a').href]; }
+            return cards.filter(function (card) { return !isSeen(card); }).concat(cards.filter(isSeen)).slice(0, 3);
+        }
+
+        function fill(cards) {
+            row.textContent = '';
+            choose(cards).forEach(function (card) { row.appendChild(card); });
+            row.scrollLeft = 0;
+            cutCards(row.children);
+        }
+
+        function mark(tab) {
+            tabs.forEach(function (t) {
+                t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+                t.tabIndex = t === tab ? 0 : -1;
+            });
+            stage.setAttribute('aria-labelledby', tab.id);
+        }
+
+        // Keeps the picked button in view in the sideways strip, without moving the page.
+        function reveal(tab) {
+            if (list.scrollWidth <= list.clientWidth) return;
+            list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+        }
+
+        function pick(tab) {
+            if (tab === picked) return;
+            picked = tab;
+            mark(tab);
+            reveal(tab);
+            stage.setAttribute('aria-busy', 'true');
+            fetchPage(tab.href).then(function (page) {
+                // A quick second pick wins.
+                if (picked !== tab) return;
+                var count = +tab.getAttribute('data-count');
+                var tag = tab.style.getPropertyValue('--tag');
+                if (tag) stage.style.setProperty('--tag', tag);
+                else stage.style.removeProperty('--tag');
+                name.textContent = tab.querySelector('.explore-name').textContent;
+                description.textContent = tab.getAttribute('data-description');
+                description.hidden = !description.textContent;
+                all.href = tab.href;
+                all.textContent = count === 1 ? 'See the post' : 'See all ' + count + ' posts';
+                fill(page.cards);
+                stage.removeAttribute('aria-busy');
+                // Restarts the entrance for the new posts.
+                stage.classList.remove('is-fresh');
+                void stage.offsetWidth;
+                stage.classList.add('is-fresh');
+            }).catch(function () {
+                if (picked === tab) window.location.href = tab.href;
+            });
+        }
+
+        list.setAttribute('role', 'tablist');
+        stage.setAttribute('role', 'tabpanel');
+        tabs.forEach(function (tab, i) {
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-controls', stage.id);
+            tab.removeAttribute('aria-current');
+            // Starts loading as the pointer arrives, so the click feels instant.
+            tab.addEventListener('pointerenter', function (e) {
+                if (e.pointerType === 'mouse' && tab !== picked) fetchPage(tab.href).catch(function () {});
+            });
+            tab.addEventListener('click', function (e) {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
-                picked = link;
-                fetchPage(link.href).then(function (page) {
-                    if (picked !== link) return;
-                    band.querySelectorAll('[aria-current]').forEach(function (el) { el.removeAttribute('aria-current'); });
-                    link.setAttribute('aria-current', 'true');
-                    if (link.getAttribute('data-color')) band.style.setProperty('--tag', link.getAttribute('data-color'));
-                    else band.style.removeProperty('--tag');
-                    all.href = link.href;
-                    all.textContent = 'See all ' + link.getAttribute('data-count');
-                    row.textContent = '';
-                    page.cards.slice(0, 4).forEach(function (card) { row.appendChild(card); });
-                    row.scrollLeft = 0;
-                    cutCards(row.children);
-                }).catch(function () {
-                    window.location.href = link.href;
-                });
+                pick(tab);
+            });
+            tab.addEventListener('keydown', function (e) {
+                var to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+                if (e.key === ' ') to = i;
+                if (to === undefined || e.metaKey || e.ctrlKey || e.altKey) return;
+                e.preventDefault();
+                var next = tabs[(to + tabs.length) % tabs.length];
+                next.focus({ preventScroll: list.scrollWidth > list.clientWidth });
+                pick(next);
             });
         });
+        mark(picked);
+        // The list lies flat on smaller screens; screen readers are told which way the arrows go.
+        function orient() { list.setAttribute('aria-orientation', window.innerWidth < 1100 ? 'horizontal' : 'vertical'); }
+        orient();
+        window.addEventListener('resize', orient);
+        fill(Array.prototype.slice.call(row.children));
     }
 
     // From the archive: three random older posts, and three more on request.

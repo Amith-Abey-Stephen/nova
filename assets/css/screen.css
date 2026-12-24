@@ -754,46 +754,150 @@ html:not([data-theme]) .theme-btn { display: none; }
 
 /* ---------- Home: topics and writers ---------- */
 
-.explore {
-    margin-top: var(--section);
-    padding-block: clamp(44px, 5.4vw, 84px);
-    background: color-mix(in srgb, var(--tag, var(--tag-default)) 30%, var(--mix-base));
-    transition: background-color 0.4s;
-}
-
-/* The band already has the topic's tint, so its cards take the plain card colour. */
-.explore .card { --base: var(--card); }
+.explore { padding-top: var(--section); }
 
 .explore-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 22px;
+    gap: 14px 24px;
+    margin-bottom: 26px;
 }
 
-.explore-topics {
+.explore-head p { margin-top: 10px; font-size: 19px; color: var(--muted); }
+
+/* The list and the stage are one height, so the topics share out whatever room the stage takes. */
+.explore-layout { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 18px; }
+.explore-topics { display: grid; grid-auto-rows: minmax(46px, 1fr); gap: 2px; }
+
+.explore-topic {
+    --tint: color-mix(in srgb, var(--tag, var(--tag-default)) 30%, var(--mix-base));
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px clamp(16px, 2vw, 30px);
-    margin-bottom: 34px;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px 0 14px;
+    border-radius: 18px;
+    font-size: 20px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    transition: background-color 0.2s;
+}
+
+.explore-topic:hover { background: var(--lift); color: var(--ink); }
+.explore-topic[aria-current="true"],
+.explore-topic[aria-selected="true"] { background: var(--tint); font-weight: 680; }
+
+/* One square of the logo, in the topic's colour; it turns into the whole mark for the picked topic. */
+.explore-mark {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--tag, var(--tag-default)) 65%, var(--mix-base));
+    transition: rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.explore-mark::before,
+.explore-mark::after {
+    content: "";
+    position: absolute;
+    background: var(--tint);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.explore-mark::before { inset: 0 calc(50% - 1px); }
+.explore-mark::after { inset: calc(50% - 1px) 0; }
+.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark { rotate: 90deg; background: var(--ink); }
+.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark::before,
+.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark::after { opacity: 1; }
+
+.explore-name { flex: 1; min-width: 0; }
+.explore-count { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
+.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-count { color: var(--ink); }
+
+.explore-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    padding: clamp(20px, 2.2vw, 32px);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--tag, var(--tag-default)) 30%, var(--mix-base));
+    transition: background-color 0.35s;
+}
+
+/* The stage already has the topic's tint, so its cards take the plain card colour. */
+.explore-stage .card { --base: var(--card); }
+.explore-stage .card-row { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.explore-stage .card-row > :nth-child(n+4) { display: none; }
+.explore-stage .card-cover { flex-basis: 230px; min-height: 230px; }
+.explore-stage .card-title { font-size: 21px; }
+.explore-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
+
+.explore-intro h3 {
     font-family: var(--font-wide);
-    font-size: clamp(23px, 3.3vw, 50px);
+    font-size: clamp(26px, 2.8vw, 42px);
     font-weight: 800;
     font-synthesis: none;
-    line-height: 1.2;
+    line-height: 1.04;
     letter-spacing: -0.02em;
 }
 
-.explore-topics a { color: color-mix(in srgb, var(--ink) 62%, transparent); }
-.explore-topics a:hover { color: var(--ink); }
+/* Room for two lines, so the posts don't jump between topics. */
+.explore-intro p { max-width: 36em; min-height: 2.8em; margin-top: 10px; line-height: 1.4; }
 
-.explore-topics [aria-current="true"] {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 0.09em;
-    text-underline-offset: 0.14em;
+.explore-stage[aria-busy="true"] :is(.explore-intro, .card-row) { opacity: 0.45; transition: opacity 0.2s 0.15s; }
+.explore-stage.is-fresh :is(.explore-intro > div, .card) { animation: topic-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.explore-stage.is-fresh .card:nth-child(1) { animation-delay: 0.04s; }
+.explore-stage.is-fresh .card:nth-child(2) { animation-delay: 0.1s; }
+.explore-stage.is-fresh .card:nth-child(3) { animation-delay: 0.16s; }
+
+@keyframes topic-in { from { opacity: 0; transform: translateY(14px); } }
+
+@media (min-width: 1100px) and (max-width: 1279px) {
+    .explore-stage .card-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .explore-stage .card-row > :nth-child(n+3) { display: none; }
+}
+
+/* On smaller screens the list becomes a strip of buttons above the stage, and the posts swipe. */
+@media (max-width: 1099px) {
+    .explore-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+    .explore-topics {
+        /* Holds the counts' hidden labels, which would otherwise widen the page. */
+        position: relative;
+        display: flex;
+        gap: 8px;
+        margin-inline: calc(-1 * var(--gutter));
+        padding: 4px var(--gutter);
+        overflow-x: auto;
+        scroll-padding-inline: var(--gutter);
+        scrollbar-width: none;
+    }
+
+    .explore-topics::-webkit-scrollbar { display: none; }
+    .explore-topic { flex: none; gap: 10px; min-height: 48px; padding: 0 16px 0 13px; border-radius: 999px; background: var(--lift); font-size: 17px; }
+    .explore-mark { width: 18px; height: 18px; border-radius: 4px; }
+    .explore-count { font-size: 15px; }
+
+    .explore-stage .card-row {
+        --inset: clamp(20px, 2.2vw, 32px);
+        margin-inline: calc(-1 * var(--inset));
+        padding-inline: var(--inset);
+        scroll-padding-inline: var(--inset);
+    }
+}
+
+@media (max-width: 759px) {
+    .explore-head .btn { display: none; }
+    .explore-intro { flex-direction: column; }
+    .explore-intro p { min-height: 0; }
+    /* A sliver of the next card shows, so it's clear they swipe. */
+    .explore-stage .card-row .card { flex-basis: min(270px, 72vw); }
 }
 
 .people { padding-top: var(--section); }

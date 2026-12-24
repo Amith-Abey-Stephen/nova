@@ -21,7 +21,7 @@ Shared pieces (header, footer, cards, icons, fonts, the Subscribe and Sign in po
 
 - **Post cards** show the cover, topic, title, writer, date and reading time. The cover fades into a tint of the topic's colour, and `main.js` cuts out the corner the arrow sits in.
 - **The feed** keeps each cover's own shape and balances the columns, once the covers have loaded. On phones it is one column and covers load as the reader scrolls. Without JavaScript it is a plain grid.
-- **The topic buttons on the home page** show that topic's posts in place, read from the topic's own page. **Explore by topic** does the same with four posts, and its background takes the topic's colour. Without JavaScript both are links.
+- **The topic buttons on the home page** show that topic's posts in place, read from the topic's own page. **Explore by topic** lists every topic with its number of posts, beside a panel in the picked topic's colour with its description (set in Ghost under Tags) and three of its posts, leaving out those at the top of the page when there are enough others. Without JavaScript both are links.
 - **From the archive** shows three posts picked at random from the 60 oldest.
 - **A post's topic** is its primary tag, the first tag on the post. Its cards, topic page and post header take a tint of the tag's accent colour, set in Ghost under Tags.
 - **Projects, Tutorials and Malayalam** (slugs `project`, `tutorials`, `malayalam`) are labels, not topics: they cut across topics and are never a post's first tag. The Topics page lists them separately under "More ways to browse".
