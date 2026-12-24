@@ -9,6 +9,7 @@ The Ghost theme for [Inovus Blogs](https://blog.inovuslabs.org), the writing spa
 | Home: the five newest posts up top, the rest in uneven columns with topic buttons, "Load more" and a sidebar, then topics and writers | `index.hbs` |
 | Post | `post.hbs` |
 | Page (privacy policy, terms) | `page.hbs` |
+| About | `page-about.hbs`, used by the Ghost page with the slug `about` |
 | Topic: one tag and its posts | `tag.hbs` |
 | Writer: one author's profile and posts | `author.hbs` |
 | Writers directory | `page-authors.hbs`, used by the Ghost page with the slug `authors` |
@@ -25,6 +26,7 @@ Shared pieces (header, footer, cards, icons, fonts, the Subscribe and Sign in po
 - **From the archive** shows three posts picked at random from the 60 oldest.
 - **A post's topic** is its primary tag, the first tag on the post. Its cards, topic page and post header take a tint of the tag's accent colour, set in Ghost under Tags.
 - **A topic's page** shows the face of everyone who writes in it beside its number of posts (from its latest 100 posts), those with the most first. Pointing at one names them; clicking opens their page.
+- **The About page** takes its headline from the page's Excerpt in Ghost and its text from the page's body. The wall between them is live: faces, topics, the two latest posts and counts. A body section headed "Write for Inovus Blogs" is hidden, because the "Got a story to share?" panel replaces it.
 - **Projects, Tutorials and Malayalam** (slugs `project`, `tutorials`, `malayalam`) are labels, not topics: they cut across topics and are never a post's first tag. The Topics page lists them separately under "More ways to browse".
 - **The Topics page** is a shelf with a book for each topic in its colour, bigger the more posts it has. Pointing at one opens it to the tag's image and description (set in Ghost under Tags) and its three latest posts. Small screens show a stack of books to tap. Its intro is the page's Excerpt in Ghost; a standard line shows while that is empty.
 - **Malayalam posts** are the ones tagged Malayalam. An untagged post whose title is in Malayalam script counts too. They get a "മലയാളം" pill on their cards, Anek Malayalam for Malayalam titles and Noto Serif Malayalam for the text; a title or intro in English keeps the English type.

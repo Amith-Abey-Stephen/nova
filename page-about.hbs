@@ -1,0 +1,43 @@
+{{!< default}}
+{{!-- Used by the Ghost page with the slug "about". Its Excerpt is the headline (the title stands in when it is empty) and its
+     body is the text under the wall: the first paragraph is set large, then each heading sits beside its text.
+     The wall is live. It is 48 squares: six large tiles of four, 16 faces and 8 topics. Keep that total, which fills
+     12, 8 and 6 columns evenly; phones show 32 of them in 4. The styles give the large tiles their places, in this order. --}}
+
+{{#post}}
+<section class="wrap about-intro">
+    <p class="label">{{title}}</p>
+    <h1>{{#if custom_excerpt}}{{custom_excerpt}}{{else}}{{title}}{{/if}}</h1>
+</section>
+
+<section class="wrap" aria-label="Inovus Blogs at a glance">
+    <div class="wall">
+        <a class="wall-tile is-big" href="{{@site.url}}/authors/" style="--tag: #499FBF"><strong>{{#get "authors" limit="1" as |people people_page|}}{{people_page.total}}{{/get}}</strong> writers</a>
+        {{#get "authors" limit="8" filter="profile_image:-null" include="count.posts" order="count.posts desc" as |faces|}}{{#foreach faces}}
+        <a class="wall-tile wall-face" href="{{url}}"><img src="{{img_url profile_image size="s"}}" alt="" loading="lazy"><span>{{name}}</span></a>
+        {{/foreach}}{{/get}}
+        {{#get "posts" limit="2" filter="feature_image:-null" include="tags" as |latest|}}{{#foreach latest}}
+        <a class="wall-tile is-big wall-post" href="{{url}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}}><img src="{{img_url feature_image size="m"}}" alt="" loading="lazy"><span>{{title}}</span></a>
+        {{/foreach}}{{/get}}
+        <a class="wall-tile is-big" href="{{@site.url}}/" style="--tag: #ca8a04"><strong>{{#get "posts" limit="1" as |stories stories_page|}}{{stories_page.total}}{{/get}}</strong> posts</a>
+        {{#get "tags" limit="8" filter="visibility:public+slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc" as |subjects|}}{{#foreach subjects}}
+        <a class="wall-tile wall-topic" href="{{url}}"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}>{{name}}</a>
+        {{/foreach}}{{/get}}
+        <a class="wall-tile is-big" href="{{@site.url}}/tags/" style="--tag: #be185d"><strong>{{#get "tags" limit="1" filter="visibility:public+slug:-[project,tutorials,malayalam]" as |subjects subjects_page|}}{{subjects_page.total}}{{/get}}</strong> topics</a>
+        {{#get "authors" limit="8" page="2" filter="profile_image:-null" include="count.posts" order="count.posts desc" as |faces|}}{{#foreach faces}}
+        <a class="wall-tile wall-face is-extra" href="{{url}}"><img src="{{img_url profile_image size="s"}}" alt="" loading="lazy"><span>{{name}}</span></a>
+        {{/foreach}}{{/get}}
+        {{#get "posts" limit="1" order="published_at asc" as |first|}}{{#foreach first}}
+        <a class="wall-tile is-big" href="{{url}}" style="--tag: #15803d"><strong>{{date format="YYYY"}}</strong> our first post</a>
+        {{/foreach}}{{/get}}
+    </div>
+</section>
+
+<section class="wrap about-text">
+    <div class="post-content gh-content">
+        {{content}}
+    </div>
+</section>
+{{/post}}
+
+{{> write-for-us}}
