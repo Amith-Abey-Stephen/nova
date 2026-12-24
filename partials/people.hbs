@@ -1,0 +1,14 @@
+<section class="wrap people">
+    <h2 class="display-title">The people writing</h2>
+    <p>Students, fellows and alumni of Inovus Labs. Pick someone to see everything they’ve written.</p>
+    <div class="people-list">
+        {{#get "authors" limit="100" include="count.posts" order="count.posts desc"}}
+            {{#foreach authors}}{{#if count.posts}}
+            <a class="person" href="{{url}}">
+                {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="xs"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
+                <span>{{name}} <small>{{count.posts}}<span class="sr-only"> posts</span></small></span>
+            </a>
+            {{/if}}{{/foreach}}
+        {{/get}}
+    </div>
+</section>

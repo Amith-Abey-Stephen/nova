@@ -10,7 +10,7 @@
 #nova [data-testid="title"] {
     font-family: var(--font-display);
     font-size: 24px;
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -22,7 +22,7 @@
 #nova [data-testid="cta-box"] {
     padding: 32px 24px;
     border: 1px solid var(--card-line);
-    border-radius: 14px;
+    border-radius: 26px;
     background: var(--card);
 }
 
@@ -30,7 +30,7 @@
     margin-bottom: 8px;
     font-family: var(--font-display);
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--ink);
 }
@@ -43,7 +43,7 @@
 #nova [data-testid="signup-button"] {
     margin-bottom: 14px;
     padding: 11px 18px;
-    border-radius: 6px;
+    border-radius: 999px;
     background: var(--ink) !important;
     color: var(--bg);
     font-family: var(--font-display);
@@ -66,7 +66,7 @@
 /* Writing a comment: the box looks like Nova's form fields */
 #nova [data-testid="form-editor"] {
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 18px;
     background: var(--card);
     color: var(--text);
     font-size: 16px;
@@ -83,7 +83,7 @@
 #nova [data-testid="expertise-button"] { color: var(--muted); }
 
 #nova [data-testid="submit-form-button"] {
-    border-radius: 6px;
+    border-radius: 999px;
     font-family: var(--font-display);
     font-size: 15px;
     font-weight: 600;
@@ -106,7 +106,7 @@
 #nova :has(> [data-testid="comments-sorting-form-dropdown"]),
 #nova [data-testid="comment-context-menu-inner"] {
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 18px;
     background: var(--card);
     box-shadow: 0 6px 24px var(--shadow, rgba(0, 0, 0, 0.08));
 }

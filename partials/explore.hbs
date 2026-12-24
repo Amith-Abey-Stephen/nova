@@ -1,0 +1,24 @@
+{{!-- Topics as large words over four of the picked topic's posts. The first topic is filled in here; main.js fetches
+     the others from their own pages, and without it each word is a link to that page. --}}
+{{#get "tags" limit="100" filter="slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc" as |topics|}}
+{{#foreach topics limit="1"}}
+<section class="explore" id="explore"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}} data-explore>
+    <div class="wrap">
+        <div class="explore-head">
+            <h2 class="display-title">Explore by topic</h2>
+            <a class="btn btn-dark" href="{{url}}" data-explore-all>See all {{count.posts}}</a>
+        </div>
+{{/foreach}}
+        <nav class="explore-topics" aria-label="Explore by topic">
+            {{#foreach topics}}{{#if count.posts}}
+            <a href="{{url}}" data-explore-topic data-count="{{count.posts}}"{{#if accent_color}} data-color="{{accent_color}}"{{/if}}{{#if @first}} aria-current="true"{{/if}}>{{name}}</a>
+            {{/if}}{{/foreach}}
+        </nav>
+{{#foreach topics limit="1"}}
+        <div class="card-row" data-explore-posts>
+            {{#get "posts" filter="tag:{{slug}}" limit="4" include="tags,authors" as |picks|}}{{#foreach picks}}{{> post-card}}{{/foreach}}{{/get}}
+        </div>
+    </div>
+</section>
+{{/foreach}}
+{{/get}}

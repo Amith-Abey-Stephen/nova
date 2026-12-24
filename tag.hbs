@@ -1,24 +1,22 @@
 {{!< default}}
 
 {{#tag}}
-<section class="wrap page-intro topic-hero"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}>
-    <a class="topic-kicker" href="{{@site.url}}/tags/"><span class="dot"></span><span class="label">Topic</span><span class="kicker-note">· all topics</span></a>
+<section class="topic-hero"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}>
+    <div class="wrap page-intro">
+    <a class="topic-kicker" href="{{@site.url}}/tags/">All topics</a>
     <h1>{{name}}</h1>
     {{#if description}}<p class="lead">{{description}}</p>{{/if}}
     <p class="intro-meta"><strong>{{plural ../pagination.total empty="No posts" singular="% post" plural="% posts"}}</strong></p>
+    </div>
 </section>
 {{/tag}}
 
-<div class="wrap section-head">
-    <h2 class="section-title">Posts</h2>
-    <span class="section-note">Newest first</span>
-</div>
-
-<section class="wrap">
+<section class="wrap feed">
+    <h2 class="sr-only">Posts</h2>
     <div class="post-grid" data-feed>
         {{#foreach posts}}{{> post-card}}{{/foreach}}
     </div>
+    {{> load-more}}
 </section>
 
-{{> load-more}}
 {{> subscribe}}

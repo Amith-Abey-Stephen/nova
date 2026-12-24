@@ -16,7 +16,7 @@
     "ghost-theme"
   ],
   "config": {
-    "posts_per_page": 15,
+    "posts_per_page": 17,
     "image_sizes": {
       "xs": { "width": 160 },
       "s": { "width": 400 },

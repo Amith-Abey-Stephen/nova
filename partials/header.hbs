@@ -28,12 +28,14 @@
                     <a class="header-link" href="#/portal/account" data-portal="account">Account</a>
                 {{else}}
                     <a class="header-link" href="#/portal/signin" data-members-modal="signin">Sign in</a>
-                    <a class="btn btn-dark header-subscribe" href="#/portal/signup" data-members-modal="signup">Subscribe</a>
+                    {{^is "post"}}<a class="btn btn-dark header-subscribe" href="#/portal/signup" data-members-modal="signup">Subscribe</a>{{/is}}
                 {{/if}}
             {{/if}}
+            {{#is "post"}}<a class="btn btn-dark header-subscribe" href="{{@site.url}}">All posts</a>{{/is}}
             <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false" data-menu-toggle>
                 <span class="menu-open">{{> icons/menu}}</span><span class="menu-close">{{> icons/close}}</span>
             </button>
         </div>
     </div>
+    {{#is "post"}}<span class="read-progress" aria-hidden="true" data-read-progress></span>{{/is}}
 </header>

@@ -6,7 +6,7 @@ The Ghost theme for [Inovus Blogs](https://blog.inovuslabs.org), the writing spa
 
 | Page | Template |
 | --- | --- |
-| Home: the three newest posts up top, then the rest in a grid with topic chips and "Load more" | `index.hbs` |
+| Home: the five newest posts up top, the rest in uneven columns with topic buttons, "Load more" and a sidebar, then topics and writers | `index.hbs` |
 | Post | `post.hbs` |
 | Page (privacy policy, terms) | `page.hbs` |
 | Topic: one tag and its posts | `tag.hbs` |
@@ -19,26 +19,30 @@ Shared pieces (header, footer, cards, icons, fonts, the Subscribe and Sign in po
 
 ## How content shows up
 
-- **Featured posts** get a "Featured" badge on their cards. Use Ghost's Featured switch on a post for this.
-- **A post's topic** is its primary tag, the first tag on the post. Its pill takes the tag's accent colour, set in Ghost under Tags.
+- **Post cards** show the cover, topic, title, writer, date and reading time. The cover fades into a tint of the topic's colour, and `main.js` cuts out the corner the arrow sits in.
+- **The feed** keeps each cover's own shape and balances the columns, once the covers have loaded. On phones it is one column and covers load as the reader scrolls. Without JavaScript it is a plain grid.
+- **The topic buttons on the home page** show that topic's posts in place, read from the topic's own page. **Explore by topic** does the same with four posts, and its background takes the topic's colour. Without JavaScript both are links.
+- **From the archive** shows three posts picked at random from the 60 oldest.
+- **A post's topic** is its primary tag, the first tag on the post. Its cards, topic page and post header take a tint of the tag's accent colour, set in Ghost under Tags.
 - **Projects, Tutorials and Malayalam** (slugs `project`, `tutorials`, `malayalam`) are labels, not topics: they cut across topics and are never a post's first tag. The Topics page lists them separately under "More ways to browse".
-- **Malayalam posts** are the ones tagged Malayalam. An untagged post whose title is in Malayalam script counts too. They get a "മലയാളം" pill and the Noto Sans Malayalam font for their Malayalam text; a title or excerpt in English keeps the English type.
+- **Malayalam posts** are the ones tagged Malayalam. An untagged post whose title is in Malayalam script counts too. They get a "മലയാളം" pill on their cards, Anek Malayalam for Malayalam titles and Noto Serif Malayalam for the text; a title or intro in English keeps the English type.
 - **The Writers and Topics pages** build their lists from Ghost's writers and tags. The page's own body is not shown; its title and excerpt are the heading and intro.
 - **Writer cards** on the Writers page show the photo, the number of posts, the year of the first post, the two topics most of their posts are in, the profile icons and their latest post. The bio and location are on the writer's own page.
 - **Series:** an internal tag whose name starts with `#series-` (for example `#series-cuda`) links the parts of a series. Each part lists the others under "More in this series", in publishing order.
-- **More in a topic,** below each post, shows the 4 posts published just before and after it in its topic, so neighbouring posts show different sets. Parts already listed under the series are left out.
+- **More in a topic,** below each post, shows 3 of the posts published just before and after it in its topic, so neighbouring posts show different sets. Parts already listed under the series are left out.
 - **Writers and topics with no posts** are left out of those lists.
 - **A writer's bio** is hidden if it starts with a link, so a list of URLs never shows as a bio. Website and social profiles from the writer's Ghost profile appear as icon buttons.
-- **Quotes** come in Ghost's two styles. A plain quote has a blue line on its left. The alternative style (press the editor's quote button twice) is a large centred pull quote.
+- **Quotes** come in Ghost's two styles. A plain quote sits in a soft grey box. The alternative style (press the editor's quote button twice) is a large centred pull quote.
 - **Images and galleries** in a post open full screen on click. A gallery pages through its own images, with arrows, the keyboard or a swipe. Click, double-tap or pinch to zoom in, and drag to look around.
 - **Code blocks** get a bar showing the language, if the writer set one, and a Copy button.
 - **Videos** from YouTube, Vimeo and similar sites fill the text column at their own shape. Upright ones, like YouTube Shorts, stay phone-sized and centred.
-- **Fonts** are Red Hat Display for headings, Red Hat Text for reading and Red Hat Mono for code, with Noto Sans Malayalam for Malayalam. They are served from the theme's `assets/fonts` rather than from Google Fonts. A heading or body font picked in Ghost's Design settings overrides the first two.
+- **Fonts** are Special Gothic Expanded One for large headings, Special Gothic for menus, cards and small text, Source Serif 4 for reading and Red Hat Mono for code, with Anek Malayalam and Noto Serif Malayalam for Malayalam. They are served from the theme's `assets/fonts` rather than from Google Fonts. A heading font picked in Ghost's Design settings replaces the first, and a body font replaces Source Serif 4.
 - **Light and dark** follow the reader's device setting. The sun and moon button in the header switches between them. A reader's choice is kept in their browser's local storage (`nova-theme`) until they switch back to match their device. Ghost's comments switch along with the page. Ghost's Account page has no dark version. Embeds and anything a writer styles in an HTML card keep their own colours.
 - **Subscribe and Sign in** open Nova's own popup and only show when membership is on. Ghost's sign-up and sign-in links (`#/portal/signup`, `#/portal/signin`) and the comments' sign-up buttons open it too. Ghost sends the emails as usual. The Account page for signed-in members is still Ghost's own and follows the accent colour set in Ghost.
 - **Comments** are Ghost's, drawn in a frame. Nova adds `assets/css/comments.css` to that frame, along with the page's colour and font tokens, so they match the theme and switch between light and dark. Its rules hang on Ghost's `data-testid` attributes; if a Ghost update renames one, that part falls back to Ghost's own look.
 - **Search** opens Nova's own popup from the search button, ⌘K (Ctrl+K on Windows and Linux) or a `#/search` link. It searches post titles, excerpts and writers, lists matching topics and writers too, and loads everything from Ghost's Content API the first time it opens.
-- **The footer** shows the site description, the primary and secondary navigation and the site's social profiles from Ghost's settings, with a Back to top button at the bottom.
+- **The footer** shows the site description, the primary and secondary navigation, the site's social profiles from Ghost's settings and Back to top, then "Inovus Labs IEDC" laid in small square tiles across the full width; the tiles light up in the logo's colours under the pointer. That name is set in `partials/footer.hbs`.
+- **On a post** the header stays in view with a line showing how far the reader is, and an All posts button in place of the menu and Subscribe.
 
 ## Working on it locally
 

@@ -35,7 +35,7 @@
     function markCards(root) {
         var cards = root.matches && root.matches('[data-card]') ? [root] : root.querySelectorAll('[data-card]');
         cards.forEach(function (card) {
-            markMalayalam(card, '.card-title', ['.card-title', '.card-excerpt']);
+            markMalayalam(card, '.card-title', ['.card-title']);
         });
     }
 
@@ -99,19 +99,178 @@
         });
     }
 
-    function loadMore() {
-        var button = document.querySelector('[data-load-more]');
-        var feed = document.querySelector('[data-feed]');
-        var count = document.querySelector('[data-load-count]');
-        if (!button || !feed) return;
+    // Pages fetched for Load more, the topic buttons and the topic band, kept so a second look is instant.
+    var pages = {};
 
-        var wrap = button.closest('[data-load-more-wrap]');
-        var total = count ? parseInt(count.getAttribute('data-total'), 10) : 0;
+    function fetchPage(url) {
+        if (!pages[url]) {
+            pages[url] = fetch(url, { headers: { Accept: 'text/html' } }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+            }).catch(function (err) {
+                delete pages[url];
+                throw err;
+            });
+        }
+        return pages[url].then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var next = doc.querySelector('[data-load-more][href]');
+            var count = doc.querySelector('[data-load-count]');
+            return {
+                cards: Array.prototype.map.call(doc.querySelectorAll('[data-feed] [data-card]'), function (card) {
+                    var node = document.adoptNode(card);
+                    fillInitials(node);
+                    markCards(node);
+                    return node;
+                }),
+                next: next ? new URL(next.getAttribute('href'), url).href : '',
+                total: count ? parseInt(count.getAttribute('data-total'), 10) || 0 : 0
+            };
+        });
+    }
+
+    // Cuts the bottom right corner out of a card, for its arrow. Redrawn whenever the card changes size.
+    var cutCorner = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
+        entries.forEach(function (entry) {
+            var w = entry.target.offsetWidth;
+            var h = entry.target.offsetHeight;
+            if (!w) return;
+            var R = 26; // the card's own corners
+            var n = 61; // the cut
+            var r = 19; // the cut's corners
+            function arc(radius, sweep, x, y) { return 'A' + radius + ' ' + radius + ' 0 0 ' + sweep + ' ' + x + ' ' + y; }
+            entry.target.style.clipPath = 'path("M' + R + ' 0H' + (w - R) + arc(R, 1, w, R) + 'V' + (h - n - r) + arc(r, 1, w - r, h - n) +
+                'H' + (w - n + r) + arc(r, 0, w - n, h - n + r) + 'V' + (h - r) + arc(r, 1, w - n - r, h) +
+                'H' + R + arc(R, 1, 0, h - R) + 'V' + R + arc(R, 1, R, 0) + 'Z")';
+        });
+    }) : null;
+
+    function cutCards(cards) {
+        if (cutCorner) Array.prototype.forEach.call(cards, function (card) { cutCorner.observe(card.querySelector('.card-link')); });
+    }
+
+    // Ghost doesn't give a picture's size, so a card starts at 3:2 and takes its picture's shape once that has loaded.
+    function pictures(cards) {
+        return Promise.race([
+            Promise.all(cards.map(function (card) {
+                var img = card.querySelector('.card-cover img');
+                if (!img) return null;
+                img.loading = 'eager';
+                if (img.complete && img.naturalWidth) return null;
+                return new Promise(function (done) {
+                    img.addEventListener('load', done, { once: true });
+                    img.addEventListener('error', done, { once: true });
+                });
+            })),
+            new Promise(function (done) { setTimeout(done, 1800); })
+        ]);
+    }
+
+    function shape(card) {
+        var img = card.querySelector('.card-cover img');
+        if (img && img.naturalWidth) {
+            // Very tall or very wide pictures are cropped a little.
+            card.style.setProperty('--shape', Math.min(Math.max(img.naturalWidth / img.naturalHeight, 0.68), 2.2).toFixed(3));
+        }
+    }
+
+    // On a phone there are no columns to balance, so covers stay lazy; each takes its shape as it loads, below the screen,
+    // where nothing the reader is looking at can move.
+    function shapeLater(cards) {
+        cards.forEach(function (card) {
+            var img = card.querySelector('.card-cover img');
+            if (!img) return;
+            if (img.complete && img.naturalWidth) { shape(card); return; }
+            img.addEventListener('load', function () {
+                if (card.getBoundingClientRect().top > window.innerHeight) shape(card);
+            }, { once: true });
+        });
+    }
+
+    // The feed: columns of cards that keep their picture's shape, Load more, and on the home page the topic buttons.
+    function feed() {
+        var grid = document.querySelector('[data-feed]');
+        if (!grid) return;
+        var GAP = 20;
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-card]'));
+        var columns = [];
+
+        function columnCount() {
+            var w = grid.clientWidth;
+            return w > 1180 ? 4 : w > 900 ? 3 : w > 560 ? 2 : 1;
+        }
+
+        // Measures each new card once, then always adds to the shortest column. The last few go tallest first,
+        // so the columns end close together.
+        function place(list) {
+            list.forEach(function (card, i) { columns[i % columns.length].appendChild(card); });
+            var heights = new Map(list.map(function (card) { return [card, card.offsetHeight + GAP]; }));
+            list.forEach(function (card) { card.remove(); });
+            var ends = columns.map(function (column) {
+                return Array.prototype.reduce.call(column.children, function (sum, card) { return sum + card.offsetHeight + GAP; }, 0);
+            });
+            var tail = columns.length > 1 ? Math.max(0, list.length - 5) : list.length;
+            list.slice(0, tail).concat(list.slice(tail).sort(function (a, b) {
+                return heights.get(b) - heights.get(a);
+            })).forEach(function (card) {
+                var i = ends.indexOf(Math.min.apply(null, ends));
+                columns[i].appendChild(card);
+                ends[i] += heights.get(card);
+            });
+        }
+
+        function build() {
+            grid.textContent = '';
+            grid.classList.add('is-columns');
+            columns = [];
+            for (var i = columnCount(); i > 0; i--) {
+                var column = document.createElement('div');
+                column.className = 'feed-column';
+                grid.appendChild(column);
+                columns.push(column);
+            }
+            place(cards);
+        }
+
+        // Resolves when the cards are ready to be placed.
+        function ready(list) {
+            if (columns.length === 1) {
+                shapeLater(list);
+                return Promise.resolve();
+            }
+            return pictures(list).then(function () { list.forEach(shape); });
+        }
+
+        build();
+        cutCards(cards);
+        var first = cards;
+        if (columns.length === 1) shapeLater(first);
+        else pictures(first).then(function () {
+            // Someone already reading down the feed keeps the cards where they are.
+            if (cards !== first || grid.getBoundingClientRect().top < -200) return;
+            cards.forEach(shape);
+            build();
+        });
+
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(function () {
+                if (grid.clientWidth && columnCount() !== columns.length) build();
+            }).observe(grid);
+        }
+
+        var wrap = document.querySelector('[data-load-more-wrap]');
+        var button = wrap && wrap.querySelector('[data-load-more]');
+        var count = wrap && wrap.querySelector('[data-load-count]');
+        if (!button) return;
+
+        var top = document.querySelectorAll('.top [data-card]').length;
+        var home = { cards: cards, next: button.getAttribute('href') ? button.href : '', total: +count.getAttribute('data-total') || 0, before: top };
+        var state = home;
 
         function showCount() {
-            if (!count || !total) return;
-            var shown = document.querySelectorAll('.top [data-card], [data-feed] [data-card]').length;
-            count.textContent = 'Showing ' + Math.min(shown, total) + ' of ' + total;
+            wrap.hidden = !state.next;
+            if (state.next) button.href = state.next;
+            count.textContent = 'Showing ' + Math.min(state.before + state.cards.length, state.total) + ' of ' + state.total;
         }
 
         showCount();
@@ -120,44 +279,347 @@
             e.preventDefault();
             if (wrap.classList.contains('is-loading')) return;
             wrap.classList.add('is-loading');
+            var current = state;
+            var url = current.next;
 
-            fetch(button.href, { headers: { Accept: 'text/html' } })
-                .then(function (res) {
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return res.text();
-                })
-                .then(function (html) {
-                    var doc = new DOMParser().parseFromString(html, 'text/html');
-                    var cards = Array.prototype.slice.call(doc.querySelectorAll('[data-feed] [data-card]'));
-                    var firstNew = null;
-
-                    cards.forEach(function (card) {
-                        var node = document.adoptNode(card);
-                        feed.appendChild(node);
-                        fillInitials(node);
-                        markCards(node);
-                        if (!firstNew) firstNew = node;
-                    });
-
-                    var next = doc.querySelector('[data-load-more]');
-                    if (next) {
-                        button.href = new URL(next.getAttribute('href'), button.href).href;
-                    } else {
-                        button.remove();
-                    }
+            fetchPage(url).then(function (page) {
+                return ready(page.cards).then(function () {
+                    current.cards = current.cards.concat(page.cards);
+                    current.next = page.next;
+                    if (current !== state) return;
+                    cards = current.cards;
+                    place(page.cards);
+                    cutCards(page.cards);
                     showCount();
-
                     // Keyboard and screen reader users continue from the first new post.
-                    var link = firstNew && firstNew.querySelector('a');
+                    var link = page.cards[0] && page.cards[0].querySelector('.card-title a');
                     if (link) link.focus({ preventScroll: true });
-                })
-                .catch(function () {
-                    window.location.href = button.href;
-                })
-                .finally(function () {
-                    wrap.classList.remove('is-loading');
                 });
+            }).catch(function () {
+                window.location.href = url;
+            }).finally(function () {
+                wrap.classList.remove('is-loading');
+            });
         });
+
+        var filters = document.querySelector('[data-filters]');
+        var label = document.querySelector('[data-feed-count]');
+        if (!filters || !label) return;
+        var picked = null;
+        var topics = {};
+
+        function show(next, chip) {
+            state = next;
+            cards = next.cards;
+            build();
+            cutCards(cards);
+            showCount();
+            label.hidden = next === home;
+            label.textContent = next === home ? '' : next.total + (next.total === 1 ? ' post in ' : ' posts in ') + chip.textContent;
+        }
+
+        filters.addEventListener('click', function (e) {
+            var chip = e.target.closest('a');
+            if (!chip || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            // On /page/2/ the feed isn't the newest posts, so All goes to the home page.
+            if (chip.hasAttribute('data-filter-all') && !top) return;
+            e.preventDefault();
+            picked = chip;
+            filters.querySelectorAll('[aria-current]').forEach(function (el) { el.removeAttribute('aria-current'); });
+            chip.setAttribute('aria-current', 'true');
+
+            if (chip.hasAttribute('data-filter-all')) {
+                grid.removeAttribute('aria-busy');
+                show(home, chip);
+                return;
+            }
+            if (topics[chip.href]) {
+                grid.removeAttribute('aria-busy');
+                show(topics[chip.href], chip);
+                return;
+            }
+            grid.setAttribute('aria-busy', 'true');
+            fetchPage(chip.href).then(function (page) {
+                return ready(page.cards).then(function () {
+                    page.before = 0;
+                    topics[chip.href] = page;
+                    // A quick second click on another topic wins.
+                    if (picked !== chip) return;
+                    grid.removeAttribute('aria-busy');
+                    show(page, chip);
+                });
+            }).catch(function () {
+                if (picked === chip) window.location.href = chip.href;
+            });
+        });
+    }
+
+    // Explore by topic: picking a word shows four of its posts and gives the band its colour.
+    function explore() {
+        var band = document.querySelector('[data-explore]');
+        if (!band) return;
+        var row = band.querySelector('[data-explore-posts]');
+        var all = band.querySelector('[data-explore-all]');
+        var picked = null;
+
+        band.querySelectorAll('[data-explore-topic]').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                picked = link;
+                fetchPage(link.href).then(function (page) {
+                    if (picked !== link) return;
+                    band.querySelectorAll('[aria-current]').forEach(function (el) { el.removeAttribute('aria-current'); });
+                    link.setAttribute('aria-current', 'true');
+                    if (link.getAttribute('data-color')) band.style.setProperty('--tag', link.getAttribute('data-color'));
+                    else band.style.removeProperty('--tag');
+                    all.href = link.href;
+                    all.textContent = 'See all ' + link.getAttribute('data-count');
+                    row.textContent = '';
+                    page.cards.slice(0, 4).forEach(function (card) { row.appendChild(card); });
+                    row.scrollLeft = 0;
+                    cutCards(row.children);
+                }).catch(function () {
+                    window.location.href = link.href;
+                });
+            });
+        });
+    }
+
+    // From the archive: three random older posts, and three more on request.
+    function archive() {
+        var box = document.querySelector('[data-archive]');
+        if (!box) return;
+        var list = box.querySelector('[data-archive-list]');
+        var button = box.querySelector('[data-archive-more]');
+        var pool = Array.prototype.slice.call(box.querySelector('[data-archive-source]').content.children);
+        if (pool.length < 4) return;
+        var deck = [];
+
+        // Deals through every post before any comes round again.
+        function deal() {
+            list.textContent = '';
+            for (var i = 0; i < 3; i++) {
+                if (!deck.length) deck = pool.slice();
+                var item = deck.splice(Math.floor(Math.random() * deck.length), 1)[0];
+                list.appendChild(document.importNode(item, true));
+            }
+        }
+
+        deal();
+        button.hidden = false;
+        button.addEventListener('click', deal);
+    }
+
+    // How far through the post the reader is, along the foot of the header.
+    function readProgress() {
+        var bar = document.querySelector('[data-read-progress]');
+        var post = document.querySelector('.post-content');
+        if (!bar || !post) return;
+        function update() {
+            var end = post.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+            bar.style.transform = 'scaleX(' + (end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 1) + ')';
+        }
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+    }
+
+    // The name at the foot of the page, laid in small square tiles like the logo's. The letters are drawn small and
+    // off screen, then each tile takes the size of the ink under it, which keeps the curves readable. The tiles
+    // settle in when the footer is first seen, and light up in the logo's colours under the pointer.
+    function footerName() {
+        var box = document.querySelector('[data-footer-name]');
+        if (!box || !('IntersectionObserver' in window && 'ResizeObserver' in window)) return;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var text = box.textContent.trim();
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var SAMPLE = 8; // pixels read per tile, each way
+        var REACH = 7; // how far the pointer's light spreads, in tiles
+        var cols = 0;
+        var rows = 0;
+        var size = 0;
+        var ink = []; // how much letter is under each tile, 0 to 1
+        var heat = []; // how lit each tile is, 0 to 1
+        var colours = {};
+        var settled = calm ? 1 : 0;
+        var last = 0;
+        var frame = 0;
+
+        // The same "random" number for a tile every time, so its colour never changes.
+        function chance(i) {
+            var n = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+            return n - Math.floor(n);
+        }
+
+        function readColours() {
+            var page = getComputedStyle(document.documentElement);
+            var get = function (name) { return page.getPropertyValue(name).trim(); };
+            colours = { ink: get('--ink'), logo: [get('--rose'), get('--sky'), get('--sage'), get('--sand')] };
+        }
+
+        function measure() {
+            var width = box.clientWidth;
+            if (!width) return;
+            var phone = width < 700;
+            // On a phone the last word drops to a second line, so the letters stay big enough to read.
+            var cut = text.lastIndexOf(' ');
+            var lines = phone && cut > 0 ? [text.slice(0, cut), text.slice(cut + 1)] : [text];
+            var high = phone ? 12 : 15; // the capitals, in tiles
+
+            var pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            var font = function (px) { return '800 ' + px + 'px ' + getComputedStyle(box).fontFamily; };
+            pen.font = font(100);
+            var px = 100 * high * SAMPLE / pen.measureText('I').actualBoundingBoxAscent;
+            pen.font = font(px);
+
+            // Every letter starts on a whole tile, a clear gap after the last, so stems stay sharp and none run together.
+            var letters = [];
+            var widest = 0;
+            lines.forEach(function (line, row) {
+                var col = 2;
+                line.split('').forEach(function (letter) {
+                    if (letter === ' ') { col += Math.round(high / 4); return; }
+                    var m = pen.measureText(letter);
+                    letters.push({ letter: letter, x: col * SAMPLE + m.actualBoundingBoxLeft, row: row });
+                    col += Math.round((m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / SAMPLE) + 2;
+                });
+                widest = Math.max(widest, col);
+            });
+            cols = widest;
+            size = width / cols;
+            rows = 2 + lines.length * (high + 2);
+            pen.canvas.width = cols * SAMPLE;
+            pen.canvas.height = rows * SAMPLE;
+            pen.font = font(px);
+            letters.forEach(function (l) { pen.fillText(l.letter, l.x, (2 + high + l.row * (high + 2)) * SAMPLE); });
+
+            var data = pen.getImageData(0, 0, pen.canvas.width, pen.canvas.height).data;
+            ink = new Float32Array(cols * rows);
+            heat = new Float32Array(cols * rows);
+            for (var y = 0; y < rows * SAMPLE; y++) {
+                for (var x = 0; x < cols * SAMPLE; x++) {
+                    ink[Math.floor(y / SAMPLE) * cols + Math.floor(x / SAMPLE)] += data[(y * cols * SAMPLE + x) * 4 + 3] / 255 / SAMPLE / SAMPLE;
+                }
+            }
+
+            var ratio = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(width * ratio);
+            canvas.height = Math.round(rows * size * ratio);
+            canvas.style.height = rows * size + 'px';
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+
+        function tile(x, y, side) {
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x - side / 2, y - side / 2, side, side, side * 0.16);
+            else ctx.rect(x - side / 2, y - side / 2, side, side);
+            ctx.fill();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, cols * size, rows * size);
+            var full = size * 0.84;
+            for (var i = 0; i < ink.length; i++) {
+                var col = i % cols;
+                var x = (col + 0.5) * size;
+                var y = (Math.floor(i / cols) + 0.5) * size;
+                var luck = chance(i);
+                var logo = colours.logo[Math.floor(chance(i + 9999) * 4)];
+
+                // The bed the letters are set into.
+                ctx.globalAlpha = 0.055;
+                ctx.fillStyle = colours.ink;
+                tile(x, y, full);
+
+                // Sweeps in from the left, each tile a little early or late.
+                var grown = Math.min(1, Math.max(0, (settled * 1.7 - col / cols - luck * 0.4) / 0.3));
+                var side = ink[i] < 0.3 ? 0 : full * Math.min(1, Math.sqrt(ink[i]) * 1.06) * grown;
+                if (side) {
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = luck < 0.07 && ink[i] > 0.9 ? logo : colours.ink;
+                    tile(x, y, side);
+                }
+                if (heat[i] > 0.02) {
+                    ctx.globalAlpha = side ? heat[i] : heat[i] * 0.55;
+                    ctx.fillStyle = logo;
+                    tile(x, y, side || full);
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // Runs only while something is still moving.
+        function step(now) {
+            var past = Math.min(now - (last || now), 50);
+            var busy = false;
+            last = now;
+            if (settled > 0 && settled < 1) {
+                settled = Math.min(1, settled + past / 1100);
+                busy = settled < 1;
+            }
+            for (var i = 0; i < heat.length; i++) {
+                if (!heat[i]) continue;
+                heat[i] = heat[i] < 0.02 ? 0 : heat[i] * Math.pow(0.996, past);
+                busy = true;
+            }
+            draw();
+            frame = busy ? requestAnimationFrame(step) : 0;
+            if (!busy) last = 0;
+        }
+
+        function wake() { if (!frame) frame = requestAnimationFrame(step); }
+
+        function start() {
+            readColours();
+            measure();
+            box.classList.add('is-tiles');
+            box.appendChild(canvas);
+            draw();
+
+            var width = box.clientWidth;
+            new ResizeObserver(function () {
+                if (!box.clientWidth || box.clientWidth === width) return;
+                width = box.clientWidth;
+                measure();
+                draw();
+            }).observe(box);
+
+            new MutationObserver(function () { readColours(); draw(); })
+                .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+            if (calm) return;
+            new IntersectionObserver(function (entries, observer) {
+                if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                observer.disconnect();
+                settled = 0.001;
+                wake();
+            }, { threshold: 0.3 }).observe(canvas);
+
+            canvas.addEventListener('pointermove', function (e) {
+                var at = canvas.getBoundingClientRect();
+                var cx = (e.clientX - at.left) / size;
+                var cy = (e.clientY - at.top) / size;
+                for (var y = Math.max(0, Math.floor(cy - REACH)); y < Math.min(rows, cy + REACH); y++) {
+                    for (var x = Math.max(0, Math.floor(cx - REACH)); x < Math.min(cols, cx + REACH); x++) {
+                        var near = 1 - Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / REACH;
+                        var i = y * cols + x;
+                        // Ragged at the edge, so the light looks like tiles turning over rather than a spot.
+                        if (near > chance(i + 5000) * 0.6) heat[i] = Math.max(heat[i], Math.min(1, near * 1.8));
+                    }
+                }
+                wake();
+            });
+        }
+
+        // The letters can only be read once their font is here.
+        if (document.fonts && document.fonts.load) {
+            document.fonts.load('800 40px ' + getComputedStyle(box).fontFamily, text).then(start, start);
+        } else {
+            start();
+        }
     }
 
     function copyLinks() {
@@ -940,7 +1402,7 @@
         var section = document.querySelector('.post-comments[data-comments-css]');
         if (!section) return;
         var tokens = ['--bg', '--card', '--card-line', '--line', '--line-soft', '--ink', '--text', '--body', '--muted',
-            '--link', '--shadow', '--btn-dark-hover', '--font-display', '--font-text'];
+            '--link', '--shadow', '--btn-dark-hover', '--lift', '--font-display', '--font-text'];
         var fonts = document.getElementById('nova-fonts');
         var frame = null;
 
@@ -996,7 +1458,12 @@
     dedupeRelated();
     writerTopics();
     menu();
-    loadMore();
+    cutCards(document.querySelectorAll('[data-card]'));
+    feed();
+    explore();
+    archive();
+    readProgress();
+    footerName();
     copyLinks();
     lightbox();
     videoEmbeds();

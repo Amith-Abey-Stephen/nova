@@ -1,6 +1,5 @@
-{{#if pagination.next}}
-<div class="load-more" data-load-more-wrap>
-    <a class="btn btn-dark btn-pill" href="{{page_url pagination.next}}" data-load-more>Load more posts</a>
+{{!-- Always on the page, hidden when there is no next page: main.js shows it again when a topic picked on the home page has more. --}}
+<div class="load-more" data-load-more-wrap{{#unless pagination.next}} hidden{{/unless}}>
+    <a class="btn btn-dark"{{#if pagination.next}} href="{{page_url pagination.next}}"{{/if}} data-load-more>Load more</a>
     <span class="load-count" data-load-count data-total="{{pagination.total}}"></span>
 </div>
-{{/if}}

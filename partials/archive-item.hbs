@@ -1,0 +1,4 @@
+<a class="archive-item" href="{{url}}">
+    {{#if feature_image}}<img src="{{img_url feature_image size="xs"}}" alt="" loading="lazy">{{else}}<span class="archive-blank" aria-hidden="true">{{> logo}}</span>{{/if}}
+    <span><span class="archive-title">{{title}}</span><span class="archive-meta">{{primary_author.name}}, {{date format="YYYY"}}</span></span>
+</a>

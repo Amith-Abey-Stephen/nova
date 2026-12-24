@@ -1,0 +1,18 @@
+{{!-- The home page's sign-up box, beside the feed. The full-width one in subscribe.hbs closes every page. --}}
+{{#if @site.members_enabled}}
+{{#unless @member}}
+<section class="subscribe subscribe--side">
+    <h2>Join the conversation</h2>
+    <p>Subscribe for free to comment on posts and talk with their writers.</p>
+    <form class="subscribe-form" data-members-form="subscribe">
+        <div class="subscribe-row">
+            <label class="sr-only" for="subscribe-email-side">Email address</label>
+            <input id="subscribe-email-side" type="email" data-members-email required placeholder="you@example.com" autocomplete="email">
+            <button type="submit">Subscribe</button>
+        </div>
+        <p class="form-note form-success">Check your inbox for a link to confirm.</p>
+        <p class="form-note form-error">That didn't go through. Please try again.</p>
+    </form>
+</section>
+{{/unless}}
+{{/if}}

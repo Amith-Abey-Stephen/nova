@@ -1,0 +1,11 @@
+{{!-- Three older posts. main.js draws a random three from the template on each visit and whenever the button is pressed. --}}
+{{#get "posts" limit="60" order="published_at asc" include="authors" as |old|}}
+<section class="archive" data-archive>
+    <h2 class="side-title">From the archive</h2>
+    <div class="archive-list" data-archive-list>
+        {{#foreach old limit="3"}}{{> archive-item}}{{/foreach}}
+    </div>
+    <template data-archive-source>{{#foreach old}}{{> archive-item}}{{/foreach}}</template>
+    <button class="btn btn-soft" type="button" data-archive-more hidden>Pull out three more</button>
+</section>
+{{/get}}

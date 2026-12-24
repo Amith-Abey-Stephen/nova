@@ -6,44 +6,49 @@
 {{#is "home"}}
 <section class="wrap top">
     <h2 class="sr-only">Latest posts</h2>
-    {{#foreach posts limit="1"}}
-        {{> post-card variant="lead" label="Latest"}}
-    {{/foreach}}
-    <div class="top-rows">
-        {{#foreach posts from="2" to="3"}}
-            {{> post-card variant="side"}}
-        {{/foreach}}
+    <div class="bento">
+        {{#foreach posts limit="1"}}{{> post-card variant="lead"}}{{/foreach}}
+        {{#foreach posts from="2" to="5"}}{{> post-card}}{{/foreach}}
     </div>
 </section>
 {{/is}}
 
-<section class="wrap feed-head">
-    <h2>All posts</h2>
-    <p class="feed-sub">
-        {{#get "posts" limit="1" as |latest posts_page|}}{{posts_page.total}}{{/get}} posts from
-        {{#get "authors" limit="1" as |writers writers_page|}}{{writers_page.total}}{{/get}} writers<span class="hide-phone">, newest first</span>
-    </p>
-</section>
+<section class="wrap feed" id="posts">
+    <h2 class="sr-only">All posts</h2>
+    <div class="finder">
+        <button class="search-field" type="button" data-ghost-search>{{> icons/search}}<span>Search {{pagination.total}} posts</span></button>
+        {{!-- Links to the topic pages; main.js shows the topic's posts here instead. --}}
+        <nav class="chips" aria-label="Topics" data-filters>
+            <a class="chip" href="{{@site.url}}" aria-current="true" data-filter-all>All</a>
+            {{#get "tags" limit="1" filter="slug:malayalam" include="count.posts"}}{{#foreach tags}}{{#if count.posts}}<a class="chip pill-ml" href="{{url}}" lang="ml">മലയാളം</a>{{/if}}{{/foreach}}{{/get}}
+            {{#get "tags" limit="100" filter="slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc"}}
+                {{#foreach tags}}{{#if count.posts}}<a class="chip" href="{{url}}">{{name}}</a>{{/if}}{{/foreach}}
+            {{/get}}
+        </nav>
+    </div>
 
-<nav class="wrap chips" aria-label="Topics">
-    <a class="chip chip-on" href="{{@site.url}}" aria-current="page">All</a>
-    {{#get "tags" limit="7" include="count.posts" order="count.posts desc"}}
-        {{#foreach tags}}
-            <a class="chip" href="{{url}}"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}><span class="dot"></span>{{name}}</a>
-        {{/foreach}}
-    {{/get}}
-    <a class="chip" href="{{@site.url}}/tags/">More topics</a>
-</nav>
-
-<section class="wrap">
-    <div class="post-grid" data-feed>
-        {{#is "home"}}
-            {{#foreach posts from="4"}}{{> post-card}}{{/foreach}}
-        {{else}}
-            {{#foreach posts}}{{> post-card}}{{/foreach}}
-        {{/is}}
+    <div class="feed-layout">
+        <div>
+            <p class="feed-count" aria-live="polite" data-feed-count hidden></p>
+            <div class="post-grid" data-feed>
+                {{#is "home"}}
+                    {{#foreach posts from="6"}}{{> post-card}}{{/foreach}}
+                {{else}}
+                    {{#foreach posts}}{{> post-card}}{{/foreach}}
+                {{/is}}
+            </div>
+            {{> load-more}}
+        </div>
+        <aside class="feed-side" aria-label="More from the blog">
+            {{> archive}}
+            {{> subscribe-side}}
+        </aside>
     </div>
 </section>
 
-{{> load-more}}
+{{#is "home"}}
+    {{> explore}}
+    {{> people}}
+{{/is}}
+
 {{> subscribe}}

@@ -1,38 +1,37 @@
-{{!-- variant: "" (grid), "lead" or "side". label: optional kicker shown before the topic pill.
-     The title is a heading and the card's only link; the link stretches over the whole card. --}}
-<article class="card{{#if variant}} card--{{variant}}{{/if}}{{#if featured}} is-featured{{/if}}{{#unless feature_image}} no-cover{{/unless}}{{#foreach tags}}{{#match slug "malayalam"}} is-ml{{/match}}{{/foreach}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-card>
+{{!-- variant: "lead" for the home page's large first card, otherwise empty. The cover melts into the card's topic tint.
+     The title is a heading and the card's link for keyboards; it stretches over the card. The arrow sits in the
+     corner main.js cuts out of .card-link, so it is a second, pointer-only link. --}}
+<article class="card{{#if variant}} card--{{variant}}{{/if}}{{#unless feature_image}} no-cover{{/unless}}{{#foreach tags}}{{#match slug "malayalam"}} is-ml{{/match}}{{/foreach}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-card>
     <div class="card-link">
         <span class="card-cover">
             {{#if feature_image}}
                 {{!-- The lead card's image is the home page's largest, so it loads first rather than lazily. --}}
                 <img src="{{img_url feature_image size="m"}}"
                     srcset="{{img_url feature_image size="s"}} 400w, {{img_url feature_image size="m"}} 720w, {{img_url feature_image size="l"}} 1200w"
-                    sizes="(max-width: 759px) 100vw, (max-width: 1099px) 50vw, {{#match variant "lead"}}720px{{else}}300px{{/match}}"
+                    sizes="{{#match variant "lead"}}(max-width: 1099px) 100vw, 700px{{else}}(max-width: 759px) 100vw, (max-width: 1099px) 50vw, 345px{{/match}}"
                     alt="" {{#match variant "lead"}}fetchpriority="high"{{else}}loading="lazy" decoding="async"{{/match}}>
             {{else}}
-                <span class="cover-panel" aria-hidden="true">{{> logo}}<span class="cover-label">{{#if primary_tag}}{{primary_tag.name}}{{else}}{{@site.title}}{{/if}}</span></span>
+                <span class="cover-panel" aria-hidden="true">{{> logo}}</span>
             {{/if}}
-            {{#if featured}}<span class="badge">{{> icons/star}}Featured</span>{{/if}}
+            <span class="card-tags">
+                <span class="card-tag pill-ml" lang="ml" hidden>മലയാളം</span>
+                {{#if primary_tag}}<span class="card-tag">{{primary_tag.name}}</span>{{/if}}
+            </span>
         </span>
         <div class="card-body">
-            <span class="card-meta">
-                {{#if label}}<span class="label">{{label}}</span>{{/if}}
-                {{#if primary_tag}}<span class="pill">{{primary_tag.name}}</span>{{/if}}
-                <span class="pill pill-outline pill-ml" lang="ml" hidden>മലയാളം</span>
-                <span class="card-mins">{{reading_time minute="1 min" minutes="% min"}}</span>
-            </span>
             <h3 class="card-title"><a href="{{url}}">{{title}}</a></h3>
-            <span class="card-excerpt">{{excerpt words="40"}}</span>
-            <span class="card-spacer"></span>
             <span class="byline">
                 <span class="avatars">
                     {{#foreach authors limit="2"}}
                         {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="xs"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
                     {{/foreach}}
                 </span>
-                <span class="byline-name">{{authors separator=" & " autolink="false"}}</span>
-                <time class="byline-date" datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+                <span class="byline-text">
+                    <span class="byline-name">{{authors separator=" & " autolink="false"}}</span>
+                    <span class="byline-date"><time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>, {{reading_time minute="1 min" minutes="% min"}}</span>
+                </span>
             </span>
         </div>
     </div>
+    <a class="card-arrow" href="{{url}}" tabindex="-1" aria-hidden="true">{{> icons/arrow-up-right}}</a>
 </article>
