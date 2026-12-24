@@ -470,6 +470,56 @@
         fill(Array.prototype.slice.call(row.children));
     }
 
+    // The Topics page: a book is open while the mouse or keyboard focus is on it. On a touch screen the first tap opens
+    // it and a second follows its link.
+    function shelf() {
+        var box = document.querySelector('[data-shelf]');
+        if (!box) return;
+        var books = Array.prototype.slice.call(box.querySelectorAll('[data-book]'));
+        box.style.setProperty('--books', books.length);
+
+        var closing;
+
+        function stacked() { return getComputedStyle(box).flexDirection === 'column'; }
+
+        function open(book) {
+            clearTimeout(closing);
+            if (book.classList.contains('is-open')) return;
+            var top = book.getBoundingClientRect().top;
+            books.forEach(function (other) { other.classList.toggle('is-open', other === book); });
+            // In the stack, a book shutting above would pull this one out from under the finger.
+            if (stacked()) window.scrollBy({ top: book.getBoundingClientRect().top - top, behavior: 'instant' });
+        }
+
+        // After a moment, so crossing the gap to the next book doesn't shut the shelf in between.
+        function close(book) {
+            clearTimeout(closing);
+            closing = setTimeout(function () {
+                if (!stacked() && !book.querySelector(':focus-visible')) book.classList.remove('is-open');
+            }, 120);
+        }
+
+        // Covers of shut books are not loaded until someone reaches for the shelf.
+        box.addEventListener('pointerenter', function () {
+            box.querySelectorAll('img').forEach(function (img) { img.loading = 'eager'; });
+        }, { once: true });
+
+        books.forEach(function (book) {
+            var spine = book.querySelector('.book-spine');
+            book.addEventListener('pointerenter', function (e) {
+                if (e.pointerType === 'mouse' && !stacked()) open(book);
+            });
+            book.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') close(book); });
+            book.addEventListener('focusout', function (e) { if (!book.contains(e.relatedTarget) && !book.matches(':hover')) close(book); });
+            spine.addEventListener('focus', function () { if (spine.matches(':focus-visible')) open(book); });
+            spine.addEventListener('click', function (e) {
+                if (book.classList.contains('is-open') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                open(book);
+            });
+        });
+    }
+
     // A writer's page: their posts as tiles by year. Pointing at a tile, or moving to it with the arrow keys, shows its
     // post on the card beside them; on a touch screen the first tap does, and the card or a second tap opens it.
     function story() {
@@ -1677,6 +1727,7 @@
     cutCards(document.querySelectorAll('[data-card], [data-writer-card], [data-writer-blank], [data-cut]'));
     feed();
     explore();
+    shelf();
     story();
     archive();
     readProgress();

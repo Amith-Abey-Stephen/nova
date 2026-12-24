@@ -1,0 +1,22 @@
+{{!-- Needs a tag context with count.posts, inside the shelf on the Topics page. The spine links to the topic; main.js opens
+     the book first. Its size comes from the number of posts. --}}
+<article class="book" style="--posts: {{count.posts}};{{#if accent_color}} --tag: {{accent_color}}{{/if}}" data-book>
+    <a class="book-spine" href="{{url}}">
+        <h2 class="book-name">{{name}}</h2>
+        <span class="book-count">{{count.posts}}<span class="sr-only"> {{#match count.posts 1}}post{{else}}posts{{/match}}</span></span>
+    </a>
+    <div class="book-open">
+        <div class="book-page">
+            {{#if feature_image}}<div class="book-cover"><img src="{{img_url feature_image size="m"}}" alt="" loading="lazy"></div>{{/if}}
+            <div class="book-body">
+                {{#if description}}<p class="book-desc">{{description}}</p>{{/if}}
+                {{#get "posts" filter="tags:{{slug}}" limit="3" fields="title,url" as |latest|}}
+                <ul class="book-posts" aria-label="Latest posts">
+                    {{#foreach latest}}<li><a href="{{url}}">{{title}}</a></li>{{/foreach}}
+                </ul>
+                {{/get}}
+                <a class="btn btn-dark" href="{{url}}">{{plural count.posts empty="See all" singular="See the post" plural="See all % posts"}}</a>
+            </div>
+        </div>
+    </div>
+</article>

@@ -1466,6 +1466,106 @@ html:not([data-theme]) .theme-btn { display: none; }
 }
 
 .section-head + .wrap .topic-grid { padding-top: 0; }
+.topic-grid.is-three { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+
+/* ---------- Topics page: the shelf ---------- */
+
+/* A book for each topic. Its size runs from 62% to all of the shelf's, by its share of the biggest topic's posts.
+   At rest the spines fill the shelf. When a book opens they draw in, thinner when there are many, and it takes the rest. */
+.library { container-type: inline-size; padding-top: clamp(26px, 3vw, 44px); }
+
+.shelf {
+    --gap: 6px;
+    --spine: min(68px, (100cqw - 400px) / var(--books, 12) - var(--gap));
+    display: flex;
+    align-items: flex-end;
+    gap: var(--gap);
+    height: clamp(540px, 100vh - 345px, 660px);
+    border-bottom: 12px solid var(--ink);
+}
+
+.book {
+    --size: calc(62% + 38% * var(--posts, 1) / var(--most, 1));
+    display: flex;
+    height: var(--size);
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+    background: color-mix(in srgb, var(--tag, var(--tag-default)) 30%, var(--mix-base));
+    transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.book.is-open { height: 100%; }
+
+.book-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: var(--spine);
+    flex-shrink: 0;
+    padding: 20px 0 18px;
+    background: color-mix(in srgb, var(--tag, var(--tag-default)) 58%, #fff);
+    color: var(--on-pastel);
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shelf:not(:has(.is-open)) .book-spine { width: calc((100cqw + var(--gap)) / var(--books, 12) - var(--gap)); }
+
+.book-spine:hover { color: var(--on-pastel); }
+.book-spine:focus-visible { outline: 3px solid var(--on-pastel); outline-offset: -6px; border-radius: 14px; }
+
+.book-name {
+    writing-mode: vertical-rl;
+    font-family: var(--font-wide);
+    font-size: 21px;
+    font-weight: 800;
+    font-synthesis: none;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.book-count { font-size: 17px; font-weight: 640; font-variant-numeric: tabular-nums; }
+
+/* The page keeps its full width while the book opens, so its text never rewraps. Shut, its links can't take focus. */
+.book-open { width: 0; overflow: hidden; visibility: hidden; transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.5s; }
+.book-page { display: flex; flex-direction: column; width: calc(100cqw - var(--books, 12) * (var(--spine) + var(--gap)) + var(--gap)); height: 100%; }
+.is-open .book-open { width: calc(100cqw - var(--books, 12) * (var(--spine) + var(--gap)) + var(--gap)); visibility: visible; transition-delay: 0s; }
+
+.book-cover { position: relative; flex: 1; min-height: 0; }
+.book-cover img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+
+.book-cover::after {
+    content: "";
+    position: absolute;
+    inset: 55% 0 -1px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--tag, var(--tag-default)) 30%, var(--mix-base)));
+}
+
+.book-body { padding: 12px 26px 26px; }
+.book-desc { font-size: 18px; line-height: 1.4; }
+.book-posts { margin: 16px 0 20px; padding: 0; list-style: none; }
+.book-posts li { border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.book-posts a { display: block; overflow: hidden; padding: 10px 0; font-size: 17px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.book-posts a:hover { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.book-posts a:focus-visible { outline-offset: -3px; }
+
+/* A stack of books lying flat, longest on top. Only opening is animated, so main.js can hold the picked one in place. */
+@media (max-width: 1099px) {
+    .shelf { flex-direction: column; align-items: flex-start; gap: 5px; height: auto; overflow-anchor: none; }
+    .book { display: block; width: var(--size); height: auto; border-radius: 12px; transition: none; }
+    .book.is-open { width: 100%; height: auto; transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .book:last-child { border-radius: 12px 12px 0 0; }
+    .shelf .book .book-spine { width: auto; }
+    .book-spine { flex-direction: row; gap: 14px; min-height: 58px; padding: 10px 18px; }
+    .book-name { writing-mode: horizontal-tb; font-size: clamp(16px, 4.4vw, 21px); white-space: normal; }
+    .book-open { display: grid; grid-template-rows: 0fr; width: auto; transition: none; }
+    .is-open .book-open { grid-template-rows: 1fr; width: auto; transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .book-page { width: auto; height: auto; min-height: 0; overflow: hidden; }
+    .book-cover { flex: none; height: clamp(170px, 34vw, 300px); }
+    .book-body { padding: 10px 18px 20px; }
+    .book-posts a { white-space: normal; }
+}
 
 /* A portrait that darkens into the writer's topic colour at its foot, so the text is light in both themes. */
 .writer-card {

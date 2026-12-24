@@ -6,26 +6,24 @@
 {{#post}}
 <section class="wrap page-intro">
     <h1>{{title}}</h1>
-    {{#if custom_excerpt}}<p class="lead">{{custom_excerpt}}</p>{{/if}}
+    <p class="lead">{{#if custom_excerpt}}{{custom_excerpt}}{{else}}Every topic is a book on our shelf, and the bigger the book, the more there is to read. Pick one to look inside.{{/if}}</p>
 </section>
 {{/post}}
 
-<section class="wrap">
-    <div class="topic-grid">
-        {{#get "tags" limit="100" filter="slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc"}}
-            {{#foreach tags}}
-                {{#if count.posts}}{{> topic-card}}{{/if}}
-            {{/foreach}}
-        {{/get}}
+{{#get "tags" limit="100" filter="slug:-[project,tutorials,malayalam]" include="count.posts" order="count.posts desc"}}
+<section class="wrap library">
+    <div class="shelf" style="{{#foreach tags limit="1"}}--most: {{count.posts}}{{/foreach}}" data-shelf>
+        {{#foreach tags}}{{#if count.posts}}{{> topic-book}}{{/if}}{{/foreach}}
     </div>
 </section>
+{{/get}}
 
 <div class="wrap section-head">
-    <h2 class="section-title">More ways to browse</h2>
+    <h2 class="display-title">More ways to browse</h2>
 </div>
 
 <section class="wrap">
-    <div class="topic-grid">
+    <div class="topic-grid is-three">
         {{#get "tags" limit="3" filter="slug:[project,tutorials,malayalam]" include="count.posts" order="count.posts desc"}}
             {{#foreach tags}}
                 {{#if count.posts}}{{> topic-card}}{{/if}}
