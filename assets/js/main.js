@@ -509,9 +509,9 @@
         window.addEventListener('resize', update);
     }
 
-    // The name at the foot of the page, laid in small square tiles like the logo's. The letters are drawn small and
+    // The name at the foot of the page, laid in small square tiles. The letters are drawn small and
     // off screen, then each tile takes the size of the ink under it, which keeps the curves readable. The tiles
-    // settle in when the footer is first seen, and light up in the logo's colours under the pointer.
+    // settle in when the footer is first seen, and light up in the theme's colours under the pointer.
     function footerName() {
         var box = document.querySelector('[data-footer-name]');
         if (!box || !('IntersectionObserver' in window && 'ResizeObserver' in window)) return;

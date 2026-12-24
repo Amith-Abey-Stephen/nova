@@ -43,7 +43,8 @@ Shared pieces (header, footer, cards, icons, fonts, the Subscribe and Sign in po
 - **Comments** are Ghost's, drawn in a frame. Nova adds `assets/css/comments.css` to that frame, along with the page's colour and font tokens, so they match the theme and switch between light and dark. Its rules hang on Ghost's `data-testid` attributes; if a Ghost update renames one, that part falls back to Ghost's own look.
 - **Search** opens Nova's own popup from the search button, ⌘K (Ctrl+K on Windows and Linux) or a `#/search` link. It searches post titles, excerpts and writers, lists matching topics and writers too, and loads everything from Ghost's Content API the first time it opens.
 - **Got a story to share?**, below the cards on the Writers page, invites people from Kristu Jyoti College to email info@inovuslabs.org. Its text and address are in `partials/write-for-us.hbs`.
-- **The footer** shows the site description, the primary and secondary navigation, the site's social profiles from Ghost's settings and Back to top, then "Inovus Labs IEDC" laid in small square tiles across the full width; the tiles light up in the logo's colours under the pointer. That name is set in `partials/footer.hbs`.
+- **The logo** is `assets/images/logo.svg`; `favicon.svg`, `icon-32.png` and `apple-touch-icon.png` are the same drawing for browser tabs and home screens. A Publication logo or icon set in Ghost Admin replaces them in the header and the browser tab.
+- **The footer** shows the site description, the primary and secondary navigation, the site's social profiles from Ghost's settings and Back to top, then "Inovus Labs IEDC" laid in small square tiles across the full width; the tiles light up in the theme's four colours under the pointer. That name is set in `partials/footer.hbs`.
 - **On a post** the header stays in view with a line showing how far the reader is, and an All posts button in place of the menu and Subscribe.
 
 ## Working on it locally

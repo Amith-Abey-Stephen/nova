@@ -167,20 +167,16 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
     color: var(--muted);
 }
 
+/* Set a height; the width follows. */
 .logo-mark {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-    width: 26px;
-    height: 26px;
+    display: block;
+    height: 32px;
     flex-shrink: 0;
+    aspect-ratio: 881 / 944;
+    background: url("../images/logo.svg") center / contain no-repeat;
 }
 
-.logo-mark span { border-radius: 2px; }
-.logo-mark span:nth-child(1) { background: var(--rose); }
-.logo-mark span:nth-child(2) { background: var(--sky); }
-.logo-mark span:nth-child(3) { background: var(--sage); }
-.logo-mark span:nth-child(4) { background: var(--sand); }
+.cover-panel .logo-mark { height: 96px; }
 
 .btn {
     display: inline-flex;
@@ -293,7 +289,7 @@ h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
     margin-right: auto;
 }
 
-.brand .logo-mark { width: 22px; height: 22px; }
+.brand .logo-mark { height: 46px; }
 .brand:hover { color: var(--ink); }
 
 .brand-name {
@@ -404,7 +400,7 @@ html:not([data-theme]) .theme-btn { display: none; }
     .header-actions { gap: 0; }
     .brand { gap: 8px; }
     .brand-name { font-size: 17px; }
-    .brand .logo-mark { width: 19px; height: 19px; }
+    .brand .logo-mark { height: 40px; }
     .header-link, .header-subscribe { display: none; }
     .nav-members { display: flex; gap: 10px; margin-top: 18px; }
     .nav-members .btn { flex: 1; }
@@ -478,8 +474,6 @@ html:not([data-theme]) .theme-btn { display: none; }
     background: color-mix(in srgb, var(--tag, var(--tag-default)) 50%, var(--mix-base));
 }
 
-.cover-panel .logo-mark { width: 44px; height: 44px; gap: 4px; }
-.cover-panel .logo-mark span { border-radius: 4px; }
 
 .card-tags {
     position: absolute;
@@ -789,31 +783,22 @@ html:not([data-theme]) .theme-btn { display: none; }
 .explore-topic[aria-current="true"],
 .explore-topic[aria-selected="true"] { background: var(--tint); font-weight: 680; }
 
-/* One square of the logo, in the topic's colour; it turns into the whole mark for the picked topic. */
+/* A square in the topic's colour; it turns into the logo's hexagon for the picked topic. */
 .explore-mark {
-    position: relative;
     width: 22px;
     height: 22px;
     flex-shrink: 0;
     border-radius: 5px;
     background: color-mix(in srgb, var(--tag, var(--tag-default)) 65%, var(--mix-base));
-    transition: rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%, 0 0);
+    transition: clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s;
 }
 
-.explore-mark::before,
-.explore-mark::after {
-    content: "";
-    position: absolute;
-    background: var(--tint);
-    opacity: 0;
-    transition: opacity 0.2s;
+.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark {
+    border-radius: 0;
+    background: var(--ink);
+    clip-path: polygon(50% 0, 97% 25%, 97% 75%, 50% 100%, 3% 75%, 3% 25%);
 }
-
-.explore-mark::before { inset: 0 calc(50% - 1px); }
-.explore-mark::after { inset: calc(50% - 1px) 0; }
-.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark { rotate: 90deg; background: var(--ink); }
-.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark::before,
-.explore-topic:is([aria-current="true"], [aria-selected="true"]) .explore-mark::after { opacity: 1; }
 
 .explore-name { flex: 1; min-width: 0; }
 .explore-count { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -1737,7 +1722,7 @@ html:has(.members-modal[open]) { overflow: hidden; }
 .members-modal[open] { animation: lightbox-in 0.15s ease-out; }
 .members-modal::backdrop { background: var(--backdrop); }
 .members-panel { position: relative; padding: 32px 32px 26px; }
-.members-panel > .logo-mark { width: 26px; height: 26px; }
+.members-panel > .logo-mark { height: 84px; }
 .members-close { position: absolute; top: 12px; right: 12px; border: 0; }
 .members-close:hover { background: var(--line-soft); }
 
@@ -2027,7 +2012,7 @@ html:has(.search-modal[open]) { overflow: hidden; }
 .footer-main { display: flex; gap: clamp(32px, 6vw, 96px); padding-block: clamp(44px, 5vw, 72px) clamp(36px, 4vw, 56px); }
 .footer-about { flex: 1 1 auto; min-width: 0; }
 .footer-about .brand-name { font-size: 24px; }
-.footer-about .logo-mark { width: 26px; height: 26px; }
+.footer-about .logo-mark { height: 60px; }
 .footer-about p { max-width: 24em; margin-top: 16px; font-size: 18px; line-height: 1.45; color: var(--body); }
 .footer-col { flex: none; min-width: 110px; }
 
