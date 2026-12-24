@@ -1390,41 +1390,48 @@ html:not([data-theme]) .theme-btn { display: none; }
 
 .section-head + .wrap .topic-grid { padding-top: 0; }
 
-/* The photo fills the card and darkens into the writer's topic colour, so the text is light in both themes. */
+/* A portrait that darkens into the writer's topic colour at its foot, so the text is light in both themes. */
 .writer-card {
-    --base: color-mix(in srgb, var(--tag, var(--tag-default)) 26%, #0c0d11);
-    aspect-ratio: 1;
+    --base: color-mix(in srgb, var(--tag, var(--tag-default)) 34%, #0c0d11);
+    aspect-ratio: 4 / 5;
     color: #fff;
 }
 
 /* The photo sits behind the text without a stacking order of its own, so the name's link still covers the whole card. */
 .writer-card .card-link { justify-content: flex-end; isolation: isolate; }
 .writer-card .card-cover { position: absolute; z-index: -1; inset: 0; aspect-ratio: auto; }
-.writer-card .card-cover img { object-position: 50% 25%; transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.writer-card:hover .card-cover img { scale: 1.04; }
+.writer-card .card-cover img { object-position: 50% 25%; transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.writer-card:hover .card-cover img { scale: 1.05; }
+
+/* Eased in steps, and kept to the lower half, so faces stay clear. */
+.writer-card .card-cover::after {
+    z-index: 1;
+    inset: 42% 0 -1px;
+    height: auto;
+    background: linear-gradient(
+        transparent,
+        color-mix(in srgb, var(--base) 18%, transparent) 20%,
+        color-mix(in srgb, var(--base) 62%, transparent) 45%,
+        color-mix(in srgb, var(--base) 92%, transparent) 70%,
+        var(--base)
+    );
+}
 
 /* The arrow lights up in the writer's own colour. */
 .writer-card:hover .card-arrow { background: color-mix(in srgb, var(--tag, var(--tag-default)) 58%, #fff); color: var(--on-pastel); }
 
-.writer-card .card-cover::after {
-    z-index: 1;
-    inset: 0;
-    height: auto;
-    background: linear-gradient(transparent 36%, color-mix(in srgb, var(--base) 84%, transparent) 72%, var(--base));
-}
-
 .writer-initials {
-    padding-bottom: 24%;
-    background: color-mix(in srgb, var(--tag, var(--tag-default)) 62%, #0c0d11);
+    padding-bottom: 26%;
+    background: color-mix(in srgb, var(--tag, var(--tag-default)) 72%, #0c0d11);
     font-family: var(--font-wide);
-    font-size: clamp(40px, 5vw, 72px);
+    font-size: clamp(40px, 6vw, 88px);
     font-weight: 800;
     font-synthesis: none;
     letter-spacing: -0.03em;
-    color: rgb(255 255 255 / 0.88);
+    color: rgb(255 255 255 / 0.9);
 }
 
-/* Along the top: posts on the left, main topic and how many others on the right. A long topic is cut short rather than wrapping. */
+/* Along the top: posts on the left, main topic and how many others on the right. */
 .writer-labels {
     position: absolute;
     z-index: 2;
@@ -1432,17 +1439,16 @@ html:not([data-theme]) .theme-btn { display: none; }
     right: 16px;
     left: 16px;
     display: flex;
-    gap: 5px;
+    justify-content: space-between;
+    gap: 6px;
 }
 
-.writer-topics { display: flex; gap: 5px; min-width: 0; margin-left: auto; }
-
-.writer-label {
-    flex-shrink: 0;
-    padding: 6px 11px;
+.writer-label,
+.writer-topics {
+    padding: 7px 12px;
     border-radius: 999px;
-    background: rgb(12 13 17 / 0.55);
-    backdrop-filter: blur(8px);
+    background: rgb(12 13 17 / 0.5);
+    backdrop-filter: blur(12px);
     font-size: 14px;
     font-weight: 560;
     font-variant-numeric: tabular-nums;
@@ -1450,49 +1456,70 @@ html:not([data-theme]) .theme-btn { display: none; }
     white-space: nowrap;
 }
 
-.writer-topic {
-    flex-shrink: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: color-mix(in srgb, var(--tag, var(--tag-default)) 42%, #fff);
-    color: var(--on-pastel);
+/* One label for the topic and the count, with a dot in the topic's colour. */
+.writer-topics { display: flex; align-items: center; gap: 7px; min-width: 0; margin-left: auto; }
+
+.writer-topics::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tag, var(--tag-default)) 58%, #fff);
 }
+
+.writer-topics .writer-label { flex-shrink: 0; padding: 0; background: none; backdrop-filter: none; opacity: 0.75; font-size: inherit; }
+.writer-topics .writer-topic { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: 1; }
 
 /* The right side stays clear of the cut corner. */
-.writer-info { padding: 0 72px 18px 22px; }
-.writer-card .card-title { font-size: 23px; }
+.writer-info { padding: 0 70px 22px 22px; }
 
-.writer-since {
-    width: fit-content;
-    margin-bottom: 9px;
-    padding: 4px 9px;
-    border: 1px solid rgb(255 255 255 / 0.32);
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.2;
-    white-space: nowrap;
+.writer-card .card-title {
+    font-family: var(--font-wide);
+    font-size: 23px;
+    font-weight: 800;
+    font-synthesis: none;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
 }
 
+.writer-card:hover .card-title { text-decoration: none; }
+.writer-since { margin-bottom: 7px; font-size: 15px; font-weight: 500; line-height: 1.2; color: rgb(255 255 255 / 0.8); }
 .writer-posts { display: none; }
 
-/* Pulled left so the first icon, not its button, lines up with the name. */
-.writer-info .icon-links { flex-wrap: nowrap; gap: 0; margin: 5px 0 0 -8px; }
+/* The links, or the text standing in for them. The row opens from nothing to its own height, which slides the name up.
+   Its left edge sits 8px out, so the first icon, not its button, lines up with the name. The links can take keyboard
+   focus while it is shut. */
+.writer-more { display: grid; grid-template-rows: 1fr; margin: 0 0 -6px -8px; }
+.writer-more > div { min-height: 0; overflow: hidden; }
+
+@media (hover: hover) {
+    .writer-more {
+        grid-template-rows: 0fr;
+        margin-bottom: 0;
+        opacity: 0;
+        transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), margin-bottom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
+    }
+
+    .writer-card:is(:hover, :focus-within) .writer-more { grid-template-rows: 1fr; margin-bottom: -6px; opacity: 1; }
+    .writer-card:not(:hover, :focus-within) .icon-link { pointer-events: none; }
+}
+
+.writer-read { height: 34px; margin: 6px 0 0 8px; font-size: 15px; font-weight: 500; line-height: 34px; white-space: nowrap; color: rgb(255 255 255 / 0.8); }
+.writer-card:hover .writer-read { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.writer-info:has(.icon-link) .writer-read { display: none; }
+
+.writer-info .icon-links { flex-wrap: nowrap; gap: 0; margin: 6px 0 0; }
 .writer-info .icon-link { position: relative; z-index: 2; width: 34px; height: 34px; background: none; color: #fff; }
 .writer-info .icon-link svg { width: 18px; height: 18px; }
 .writer-info .icon-link:hover { background: #fff; color: #0c0d11; }
 .writer-info .icon-link:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 
 @media (max-width: 1439px) {
-    .writer-card .card-title { font-size: 21px; }
-    .writer-labels { top: 14px; right: 14px; left: 14px; }
-    .writer-label { padding: 5px 8px; font-size: 12.5px; }
-}
-
-@media (max-width: 1099px) {
-    .writer-info { padding: 0 66px 14px 18px; }
-    .writer-card .card-title { font-size: 19px; }
+    .writer-card .card-title { font-size: 20px; }
+    .writer-labels { top: 13px; right: 13px; left: 13px; }
+    .writer-label, .writer-topics { padding: 6px 9px; font-size: 12.5px; }
+    .writer-topics { gap: 5px; }
 }
 
 /* Too narrow for the count and the topic in one row, and a second row would cover faces. */
@@ -1502,16 +1529,23 @@ html:not([data-theme]) .theme-btn { display: none; }
     .writer-since.writer-posts { display: block; }
 }
 
+@media (max-width: 1099px) {
+    .writer-info { padding: 0 64px 18px 18px; }
+    .writer-card .card-title { font-size: 18px; }
+}
+
 @media (max-width: 759px) {
-    .writer-card { aspect-ratio: 5 / 6; }
-    .writer-labels { top: 9px; right: 9px; left: 9px; gap: 4px; }
-    .writer-topics { gap: 4px; }
-    .writer-label { padding: 4px 7px; font-size: 11.5px; }
-    .writer-info { padding: 0 61px 9px 13px; }
-    .writer-card .card-title { font-size: clamp(14px, 3.95vw, 19px); text-wrap: wrap; }
-    .writer-since { margin-bottom: 6px; padding: 3px 7px; font-size: 11.5px; }
+    .writer-card { aspect-ratio: 3 / 4; }
+    .writer-labels { top: 9px; right: 9px; left: 9px; }
+    .writer-topics { padding: 5px 8px; font-size: 11.5px; }
+    .writer-info { padding: 0 61px 14px 13px; }
+    .writer-more { margin-left: -5px; }
+    /* The wide face would break most names here. */
+    .writer-card .card-title { font-family: var(--font-display); font-size: clamp(14.5px, 4.1vw, 20px); font-weight: 680; letter-spacing: -0.01em; text-wrap: wrap; }
+    .writer-since { margin-bottom: 4px; font-size: 13px; }
+    .writer-read { height: 26px; margin: 3px 0 0 5px; font-size: 13px; line-height: 26px; }
     /* Four links fit beside the arrow; the rest are on the writer's page. */
-    .writer-info .icon-links { margin: 3px 0 0 -5px; }
+    .writer-info .icon-links { margin-top: 3px; }
     .writer-info .icon-link { width: 26px; height: 26px; }
     .writer-info .icon-link svg { width: 16px; height: 16px; }
     .writer-info .icon-link:nth-child(n+5) { display: none; }

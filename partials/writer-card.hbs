@@ -1,7 +1,8 @@
 {{!-- Needs an author context with count.posts. The photo fills the card and darkens into the colour of the topic the
      writer posts in most; the arrow sits in the cut corner. The template lists the topic of each recent post, newest
      first; main.js counts them, and until then the card has its latest post's topic. The year is that of
-     their first post. Bio and location are on the writer's own page. --}}
+     their first post. On hover or keyboard focus the name slides up for
+     their profile links, or a line of text if they have none; touch screens always show that row. Bio and location are on the writer's own page. --}}
 {{#get "posts" filter="authors:{{slug}}" include="tags" limit="1" as |written|}}
 <article class="card writer-card"{{#foreach written}}{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}}{{/foreach}} data-writer-card>
 {{/get}}
@@ -25,7 +26,12 @@
             {{!-- Stands in for the count and the year on small screens, where the top row only has room for the topic. --}}
             <p class="writer-since writer-posts">{{plural count.posts empty="No posts" singular="% post" plural="% posts"}}</p>
             <h2 class="card-title"><a href="{{url}}">{{name}}</a></h2>
-            {{> social-icons}}
+            <div class="writer-more">
+                <div>
+                    {{> social-icons}}
+                    <p class="writer-read" aria-hidden="true">See their posts</p>
+                </div>
+            </div>
         </div>
     </div>
     <a class="card-arrow" href="{{url}}" tabindex="-1" aria-hidden="true">{{> icons/arrow-up-right}}</a>
