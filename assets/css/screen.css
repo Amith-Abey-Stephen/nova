@@ -1251,23 +1251,104 @@ html:not([data-theme]) .theme-btn { display: none; }
 
 /* ---------- Writer page ---------- */
 
-.profile { display: flex; align-items: center; gap: clamp(20px, 3vw, 44px); padding-top: clamp(28px, 4vw, 60px); }
+/* A band in the writer's topic colour. The portrait hangs over its lower edge. */
+.writer-hero { background: color-mix(in srgb, var(--tag, var(--tag-default)) 30%, var(--mix-base)); }
 
-.profile-photo {
-    width: clamp(96px, 15vw, 220px);
-    height: clamp(96px, 15vw, 220px);
-    flex-shrink: 0;
-    border-radius: var(--radius);
-    background: var(--lift);
-    object-fit: cover;
+.profile {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(28px, 5vw, 80px);
+    padding-top: clamp(28px, 4vw, 60px);
 }
 
-.profile-photo.avatar-ini { --av: 200px; }
-.profile-body { min-width: 0; }
-.profile h1 { margin-top: 8px; font-size: clamp(33px, 5vw, 76px); }
-.profile-meta { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 18px; font-size: 16px; color: var(--muted); }
+.profile-body { flex: 1; min-width: 0; padding-bottom: clamp(34px, 4.4vw, 66px); }
+.profile h1 { margin-top: 14px; font-size: clamp(38px, 7.2vw, 112px); line-height: 0.98; overflow-wrap: break-word; }
+.profile .lead { max-width: 34em; color: var(--ink); }
+.profile-meta { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 24px; font-size: 17px; }
 .profile-meta > * { display: inline-flex; align-items: center; gap: 8px; }
-.profile-meta strong { color: var(--ink); font-weight: 600; }
+.profile-meta strong { font-weight: 640; }
+.profile .icon-link { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.profile .icon-link:hover { background: var(--ink); }
+
+.portrait { flex: 0 0 clamp(230px, 25vw, 370px); aspect-ratio: 4 / 5; margin-bottom: clamp(-84px, -5vw, -40px); }
+.portrait:hover { translate: none; }
+.portrait .card-cover { aspect-ratio: auto; }
+.portrait .card-cover::after { display: none; }
+.portrait .card-cover img { object-position: 50% 25%; }
+.portrait .writer-initials { padding-bottom: 0; }
+.portrait .card-arrow svg { rotate: 180deg; }
+.portrait:hover .card-arrow:not(:hover) { background: var(--ink); color: var(--bg); }
+.portrait .card-arrow:hover svg { rotate: 180deg; translate: 0 3px; }
+#posts { scroll-margin-top: 10px; }
+
+/* One tile for each post, by year, with the picked post on a card beside them. */
+.story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 400px);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    padding-top: calc(var(--section) + 40px);
+}
+
+.story:not(:has(.story-tile:nth-child(4))) { display: none; }
+.story-lead { margin-top: 12px; font-size: 19px; line-height: 1.45; color: var(--muted); }
+.story-topics { margin-top: 22px; }
+.story-topics[hidden] { display: none; }
+.story-topics .chip { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; }
+
+.story-topics .chip::before,
+.story-tile { background: color-mix(in srgb, var(--tag, var(--tag-default)) 65%, #fff); }
+
+.story-topics .chip::before { content: ""; width: 11px; height: 11px; border-radius: 3px; }
+.story-topics .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.story-tiles { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 30px; }
+.story-tiles.is-years { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 22px; }
+.story-year { padding-top: 10px; font-family: var(--font-wide); font-size: 19px; font-weight: 800; font-synthesis: none; line-height: 1.2; }
+.story-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.story-tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    transition: scale 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, border-radius 0.2s;
+}
+
+@media (hover: hover) { .story-tile:not([aria-current]):hover { scale: 1.1; } }
+.story-tile[aria-current="true"] { border-radius: 50%; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink); }
+.story-tile.is-dim { opacity: 0.18; }
+
+/* Tiles land one after another when the row is first seen. */
+.story-tiles.is-waiting .story-tile { opacity: 0; scale: 0.3; }
+.story-tiles.is-landing .story-tile { transition: scale 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) calc(var(--i) * 16ms), opacity 0.25s calc(var(--i) * 16ms); }
+
+.story-view { aspect-ratio: 5 / 6; }
+.story-view .card-cover { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+.story-view .card-cover img[hidden] { display: none; }
+.story-view .card-body { padding-right: 76px; }
+.story-meta { margin-bottom: 7px; font-size: 15px; line-height: 1.3; color: var(--quiet); }
+/* Always three lines tall, so the card's picture keeps its size from post to post. */
+.story-view .card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; min-height: 3.4em; overflow: hidden; text-wrap: wrap; }
+.story-view.is-fresh .card-cover img, .story-view.is-fresh .card-body { animation: story-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@keyframes story-in { from { opacity: 0; } }
+
+@media (max-width: 1099px) {
+    /* One column, with the card above the tiles so a tap's result is in view. */
+    .story { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .story-main { display: contents; }
+    .story-view { order: 1; aspect-ratio: 16 / 10; margin-top: 26px; }
+    .story-tiles { order: 2; }
+}
+
+@media (max-width: 759px) {
+    .profile { flex-direction: column-reverse; align-items: flex-start; gap: 24px; padding-top: 18px; }
+    .portrait { flex: none; width: min(210px, 60%); margin-bottom: 0; }
+    .story { padding-top: var(--section); }
+    .story-tiles.is-years { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .story-year:not(:first-child) { padding-top: 14px; }
+    .story-view { aspect-ratio: 1; }
+}
 
 .icon-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .icon-links:not(:has(a)) { display: none; }
@@ -1283,10 +1364,6 @@ html:not([data-theme]) .theme-btn { display: none; }
 }
 
 .icon-link:hover { background: var(--ink); color: var(--bg); }
-
-@media (max-width: 759px) {
-    .profile { flex-direction: column; align-items: flex-start; }
-}
 
 /* ---------- Writers directory ---------- */
 

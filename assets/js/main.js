@@ -470,6 +470,138 @@
         fill(Array.prototype.slice.call(row.children));
     }
 
+    // A writer's page: their posts as tiles by year. Pointing at a tile, or moving to it with the arrow keys, shows its
+    // post on the card beside them; on a touch screen the first tap does, and the card or a second tap opens it.
+    function story() {
+        var box = document.querySelector('[data-story]');
+        if (!box) return;
+        var holder = box.querySelector('[data-story-tiles]');
+        var tiles = Array.prototype.slice.call(holder.children);
+        if (!tiles.length) return;
+
+        var topics = [];
+        var minutes = 0;
+        tiles.forEach(function (tile) {
+            var name = tile.getAttribute('data-topic');
+            minutes += parseInt(tile.getAttribute('data-minutes'), 10) || 0;
+            if (!name) return;
+            var known = topics.filter(function (topic) { return topic.name === name; })[0];
+            if (!known) topics.push(known = { name: name, count: 0 });
+            known.count++;
+            // Newest last, so a tie goes to the topic they wrote about more recently.
+            known.last = tiles.indexOf(tile);
+            known.color = tile.style.getPropertyValue('--tag');
+        });
+        topics.sort(function (a, b) { return b.count - a.count || b.last - a.last; });
+        var hero = document.querySelector('[data-writer-hero]');
+        if (hero && topics[0] && topics[0].color) hero.style.setProperty('--tag', topics[0].color);
+        // The styles hide the section for these.
+        if (tiles.length < 4) return;
+
+        var view = box.querySelector('[data-story-view]');
+        var link = view.querySelector('.card-title a');
+        var arrow = view.querySelector('.card-arrow');
+        var image = view.querySelector('img');
+        var meta = view.querySelector('[data-story-meta]');
+        var picked = null;
+
+        function pick(tile) {
+            if (tile === picked) return;
+            if (picked) {
+                picked.removeAttribute('aria-current');
+                picked.tabIndex = -1;
+            }
+            var first = !picked;
+            picked = tile;
+            tile.setAttribute('aria-current', 'true');
+            tile.tabIndex = 0;
+            if (first) return;
+            var topic = tile.getAttribute('data-topic');
+            var tag = tile.style.getPropertyValue('--tag');
+            var src = tile.getAttribute('data-image');
+            if (tag) view.style.setProperty('--tag', tag);
+            else view.style.removeProperty('--tag');
+            link.textContent = tile.textContent;
+            link.parentNode.lang = tile.hasAttribute('data-ml') && /[\u0D00-\u0D7F]/.test(tile.textContent) ? 'ml' : '';
+            link.href = arrow.href = tile.href;
+            meta.textContent = tile.getAttribute('data-date') + ', ' + tile.getAttribute('data-minutes') + ' min' + (topic ? ', ' + topic : '');
+            image.hidden = !src;
+            if (src) image.src = src;
+            view.classList.remove('is-fresh');
+            void view.offsetWidth;
+            view.classList.add('is-fresh');
+        }
+
+        // Into rows by year, newest year first; within a row the oldest post comes first.
+        var years = {};
+        tiles.forEach(function (tile, i) {
+            var year = tile.getAttribute('data-year');
+            tile.style.setProperty('--i', i);
+            tile.tabIndex = -1;
+            if (!years[year]) {
+                var label = document.createElement('span');
+                label.className = 'story-year';
+                label.textContent = year;
+                years[year] = document.createElement('div');
+                years[year].className = 'story-row';
+                holder.prepend(label, years[year]);
+            }
+            years[year].appendChild(tile);
+
+            tile.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(tile); });
+            tile.addEventListener('focus', function () { if (tile.matches(':focus-visible')) pick(tile); });
+            tile.addEventListener('click', function (e) {
+                if (tile === picked || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                pick(tile);
+            });
+            tile.addEventListener('keydown', function (e) {
+                var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tiles.length - 1 }[e.key];
+                if (to === undefined || !tiles[to] || e.metaKey || e.ctrlKey || e.altKey) return;
+                e.preventDefault();
+                tiles[to].focus();
+                pick(tiles[to]);
+            });
+        });
+        holder.classList.add('is-years');
+        pick(tiles[tiles.length - 1]);
+
+        var time = box.querySelector('[data-story-time]');
+        var hours = Math.round(minutes / 30) / 2;
+        if (minutes) time.textContent = minutes < 60 ? 'It takes ' + minutes + ' minutes to read them all.' : 'It takes about ' + (hours === 1 ? 'an hour' : String(hours).replace('.5', '½') + ' hours') + ' to read them all.';
+
+        // The topics are a key to the colours, and pressing one dims the others.
+        var key = box.querySelector('[data-story-topics]');
+        if (topics.length > 1) {
+            topics.forEach(function (topic) {
+                var chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'chip';
+                chip.textContent = topic.name + ' ' + topic.count;
+                if (topic.color) chip.style.setProperty('--tag', topic.color);
+                chip.setAttribute('aria-pressed', 'false');
+                chip.addEventListener('click', function () {
+                    var on = chip.getAttribute('aria-pressed') !== 'true';
+                    Array.prototype.forEach.call(key.children, function (other) { other.setAttribute('aria-pressed', on && other === chip ? 'true' : 'false'); });
+                    tiles.forEach(function (tile) { tile.classList.toggle('is-dim', on && tile.getAttribute('data-topic') !== topic.name); });
+                    if (on) pick(tiles[topic.last]);
+                });
+                key.appendChild(chip);
+            });
+            key.hidden = false;
+        }
+
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        holder.classList.add('is-waiting');
+        new IntersectionObserver(function (entries, observer) {
+            if (!entries[0].isIntersecting) return;
+            observer.disconnect();
+            holder.classList.add('is-landing');
+            holder.classList.remove('is-waiting');
+            setTimeout(function () { holder.classList.remove('is-landing'); }, 500 + tiles.length * 16);
+        }, { threshold: 0.15 }).observe(holder);
+    }
+
     // From the archive: three random older posts, and three more on request.
     function archive() {
         var box = document.querySelector('[data-archive]');
@@ -1542,9 +1674,10 @@
     dedupeRelated();
     writerTopics();
     menu();
-    cutCards(document.querySelectorAll('[data-card], [data-writer-card], [data-writer-blank]'));
+    cutCards(document.querySelectorAll('[data-card], [data-writer-card], [data-writer-blank], [data-cut]'));
     feed();
     explore();
+    story();
     archive();
     readProgress();
     footerName();

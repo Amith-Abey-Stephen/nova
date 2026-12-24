@@ -1,27 +1,70 @@
 {{!< default}}
 
 {{#author}}
-<section class="wrap profile">
-    {{#if profile_image}}
-        <img class="profile-photo" src="{{img_url profile_image size="s"}}" alt="">
-    {{else}}
-        <span class="profile-photo avatar-ini" data-initials="{{name}}"></span>
-    {{/if}}
-    <div class="profile-body">
-        <span class="label">Writer</span>
-        <h1>{{name}}</h1>
-        {{#if bio}}{{#match bio "~^" "http"}}{{else}}<p class="lead">{{bio}}</p>{{/match}}{{/if}}
-        <p class="profile-meta">
-            <strong>{{> icons/document}}{{plural ../pagination.total empty="No posts" singular="% post" plural="% posts"}}</strong>
-            {{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}}<span>{{> icons/calendar}}Writing since {{date format="MMM YYYY"}}</span>{{/foreach}}{{/get}}
-            {{#if location}}<span>{{> icons/pin}}{{location}}</span>{{/if}}
-        </p>
-        {{> social-icons}}
+{{!-- The band starts in the colour of their latest post's topic; main.js changes it to the topic they write about most. --}}
+{{#get "posts" filter="authors:{{slug}}" include="tags" limit="1" as |latest|}}
+<section class="writer-hero"{{#foreach latest}}{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}}{{/foreach}} data-writer-hero>
+{{/get}}
+    <div class="wrap profile">
+        <div class="profile-body">
+            <a class="topic-kicker" href="{{@site.url}}/authors/">All authors</a>
+            <h1>{{name}}</h1>
+            {{#if bio}}{{#match bio "~^" "http"}}{{else}}<p class="lead">{{bio}}</p>{{/match}}{{/if}}
+            <p class="profile-meta">
+                <strong>{{> icons/document}}{{plural ../pagination.total empty="No posts" singular="% post" plural="% posts"}}</strong>
+                {{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}}<span>{{> icons/calendar}}Writing since {{date format="MMM YYYY"}}</span>{{/foreach}}{{/get}}
+                {{#if location}}<span>{{> icons/pin}}{{location}}</span>{{/if}}
+            </p>
+            {{> social-icons}}
+        </div>
+        <div class="card portrait" data-cut>
+            <div class="card-link">
+                <span class="card-cover">
+                    {{#if profile_image}}
+                        <img src="{{img_url profile_image size="m"}}" alt="" fetchpriority="high">
+                    {{else}}
+                        <span class="cover-panel writer-initials" data-initials="{{name}}" aria-hidden="true"></span>
+                    {{/if}}
+                </span>
+            </div>
+            <a class="card-arrow" href="#posts" aria-label="Go to their posts">{{> icons/arrow-up}}</a>
+        </div>
     </div>
 </section>
 
-<div class="wrap section-head">
-    <h2 class="section-title">Posts by {{name}}</h2>
+{{^is "paged"}}
+{{!-- One tile for each post, oldest first, in its topic's colour. main.js sorts them into years and shows the pointed-at
+     post on the card beside them, which starts with the latest. The styles hide it for writers with fewer than four posts. --}}
+{{#get "posts" filter="authors:{{slug}}" order="published_at asc" include="tags" limit="100" as |story|}}
+<section class="wrap story" data-story>
+    <div class="story-main">
+        <h2 class="display-title">Tile by tile</h2>
+        <p class="story-lead">Every post is a tile in its topic’s colour. Pick one to see it. <span data-story-time></span></p>
+        <div class="chips story-topics" role="group" aria-label="Show one topic" data-story-topics hidden></div>
+        <div class="story-tiles" role="group" aria-label="Posts, oldest first" data-story-tiles>
+            {{#foreach story}}
+            <a class="story-tile" href="{{url}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-year="{{date format="YYYY"}}" data-date="{{date format="D MMM YYYY"}}" data-minutes="{{reading_time minute="1" minutes="%"}}" data-topic="{{primary_tag.name}}"{{#if feature_image}} data-image="{{img_url feature_image size="m"}}"{{/if}}{{#foreach tags}}{{#match slug "malayalam"}} data-ml{{/match}}{{/foreach}}><span class="sr-only">{{title}}</span></a>
+            {{/foreach}}
+        </div>
+    </div>
+    {{#foreach story from="1"}}{{#if @last}}
+    <article class="card story-view"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-story-view data-cut>
+        <div class="card-link">
+            <span class="card-cover"><img src="{{#if feature_image}}{{img_url feature_image size="m"}}{{/if}}" alt="" loading="lazy"{{#unless feature_image}} hidden{{/unless}}></span>
+            <div class="card-body">
+                <p class="story-meta" data-story-meta>{{date format="D MMM YYYY"}}, {{reading_time minute="1 min" minutes="% min"}}{{#if primary_tag}}, {{primary_tag.name}}{{/if}}</p>
+                <h3 class="card-title"><a href="{{url}}">{{title}}</a></h3>
+            </div>
+        </div>
+        <a class="card-arrow" href="{{url}}" tabindex="-1" aria-hidden="true">{{> icons/arrow-up-right}}</a>
+    </article>
+    {{/if}}{{/foreach}}
+</section>
+{{/get}}
+{{/is}}
+
+<div class="wrap section-head" id="posts">
+    <h2 class="display-title">Posts by {{name}}</h2>
 </div>
 {{/author}}
 
@@ -31,3 +74,5 @@
     </div>
     {{> load-more}}
 </section>
+
+{{> people}}
