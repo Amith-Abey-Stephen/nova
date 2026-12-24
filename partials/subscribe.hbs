@@ -1,13 +1,11 @@
+{{!-- The first row of the footer. The home page also has a small one beside its feed: subscribe-side. --}}
 {{#if @site.members_enabled}}
 {{#unless @member}}
-<section class="wrap subscribe-wrap">
-    <div class="subscribe">
-        <div class="subscribe-copy">
-            {{> logo}}
-            <div>
-                <h2>Join the conversation</h2>
-                <p>Subscribe for free to comment on posts and talk with their writers.</p>
-            </div>
+<section class="wrap" aria-labelledby="footer-subscribe">
+    <div class="footer-subscribe">
+        <div>
+            <h2 class="display-title" id="footer-subscribe">Join the conversation</h2>
+            <p>Subscribe for free to comment on posts and talk with their writers.</p>
         </div>
         <form class="subscribe-form" data-members-form="subscribe">
             <div class="subscribe-row">

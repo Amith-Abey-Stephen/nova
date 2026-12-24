@@ -1636,8 +1636,6 @@ html:not([data-theme]) .theme-btn { display: none; }
 
 /* ---------- Subscribe ---------- */
 
-.subscribe-wrap { padding-top: var(--section); }
-
 .subscribe {
     display: flex;
     flex-wrap: wrap;
@@ -1650,8 +1648,6 @@ html:not([data-theme]) .theme-btn { display: none; }
     color: var(--on-night);
 }
 
-.subscribe-copy { display: flex; align-items: center; gap: 20px; }
-.subscribe-copy .logo-mark { width: 44px; height: 44px; gap: 4px; }
 .subscribe h2 { font-size: clamp(25px, 2.8vw, 40px); }
 .subscribe p { margin-top: 8px; color: var(--night-muted); }
 .subscribe-form { flex: 0 1 440px; min-width: 0; }
@@ -1698,8 +1694,6 @@ html:not([data-theme]) .theme-btn { display: none; }
 [data-members-form].error .form-error { display: block; }
 
 @media (max-width: 759px) {
-    .subscribe-wrap .subscribe { display: block; }
-    .subscribe-copy .logo-mark { display: none; }
     .subscribe-form { margin-top: 16px; }
     .subscribe-row { display: grid; }
 }
@@ -2007,6 +2001,29 @@ html:has(.search-modal[open]) { overflow: hidden; }
 /* ---------- Footer ---------- */
 
 .site-footer { margin-top: var(--section); overflow: hidden; background: var(--footer-bg); }
+
+/* The sign-up is part of the footer, not a box in it: the same background, with a line below. */
+.footer-subscribe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px clamp(32px, 6vw, 96px);
+    padding-block: clamp(40px, 4.6vw, 68px);
+    border-bottom: 1.5px solid var(--line);
+}
+
+.footer-subscribe h2 { font-size: clamp(26px, 3.2vw, 46px); }
+.footer-subscribe p { margin-top: 10px; font-size: 18px; line-height: 1.45; color: var(--body); }
+.footer-subscribe .subscribe-form { flex: 0 1 460px; }
+.footer-subscribe .subscribe-row input { height: 52px; background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.footer-subscribe .subscribe-row input::placeholder { color: var(--muted); }
+.footer-subscribe .subscribe-row button { height: 52px; background: var(--ink); color: var(--bg); }
+.footer-subscribe .subscribe-row button:hover { background: var(--btn-dark-hover); }
+.footer-subscribe .form-note { font-size: 15px; }
+
+@media (max-width: 759px) {
+    .footer-subscribe { display: block; }
+}
 
 /* The name and description fill the left; the link columns sit together on the right, however many there are. */
 .footer-main { display: flex; gap: clamp(32px, 6vw, 96px); padding-block: clamp(44px, 5vw, 72px) clamp(36px, 4vw, 56px); }
