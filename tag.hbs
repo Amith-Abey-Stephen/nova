@@ -3,10 +3,16 @@
 {{#tag}}
 <section class="topic-hero"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}>
     <div class="wrap page-intro">
-    <a class="topic-kicker" href="{{@site.url}}/tags/">All topics</a>
-    <h1>{{name}}</h1>
-    {{#if description}}<p class="lead">{{description}}</p>{{/if}}
-    <p class="intro-meta"><strong>{{plural ../pagination.total empty="No posts" singular="% post" plural="% posts"}}</strong></p>
+        <a class="topic-kicker" href="{{@site.url}}/tags/">All topics</a>
+        <h1>{{name}}</h1>
+        {{#if description}}<p class="lead">{{description}}</p>{{/if}}
+        <div class="intro-meta">
+            <strong>{{plural ../pagination.total empty="No posts" singular="% post" plural="% posts"}}</strong>
+            {{!-- The writers of the topic's latest 100 posts, one entry for each post. main.js counts them and shows each face once. --}}
+            <div class="topic-faces" role="group" aria-label="Writers in {{name}}" data-topic-faces hidden>
+                <template>{{#get "posts" filter="tags:{{slug}}" limit="100" include="authors" as |written|}}{{#foreach written}}{{#foreach authors}}<a class="topic-face" href="{{url}}" data-name="{{name}}">{{#if profile_image}}<img src="{{img_url profile_image size="xs"}}" alt="">{{else}}<span class="avatar-ini" data-initials="{{name}}"></span>{{/if}}</a>{{/foreach}}{{/foreach}}{{/get}}</template>
+            </div>
+        </div>
     </div>
 </section>
 {{/tag}}

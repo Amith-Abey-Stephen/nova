@@ -86,6 +86,28 @@
         });
     }
 
+    // The faces on a topic's page: one for each writer, those with the most posts in the topic first.
+    function topicWriters() {
+        var faces = document.querySelector('[data-topic-faces]');
+        if (!faces) return;
+        var writers = [];
+        Array.prototype.forEach.call(faces.querySelector('template').content.children, function (link) {
+            var known = writers.filter(function (writer) { return writer.link.getAttribute('href') === link.getAttribute('href'); })[0];
+            if (known) known.count++;
+            else writers.push({ link: document.importNode(link, true), count: 1 });
+        });
+        if (!writers.length) return;
+        writers.sort(function (a, b) { return b.count - a.count; });
+        writers.forEach(function (writer) {
+            var text = writer.link.getAttribute('data-name') + ', ' + writer.count + (writer.count === 1 ? ' post' : ' posts');
+            writer.link.setAttribute('aria-label', text);
+            writer.link.setAttribute('data-label', text);
+            faces.appendChild(writer.link);
+        });
+        fillInitials(faces);
+        faces.hidden = false;
+    }
+
     function menu() {
         var header = document.querySelector('[data-header]');
         var button = document.querySelector('[data-menu-toggle]');
@@ -1723,6 +1745,7 @@
     markPost();
     dedupeRelated();
     writerTopics();
+    topicWriters();
     menu();
     cutCards(document.querySelectorAll('[data-card], [data-writer-card], [data-writer-blank], [data-cut]'));
     feed();
