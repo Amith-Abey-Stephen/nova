@@ -1,16 +1,16 @@
 # Nova demo
 
-This branch publishes a preview of the Nova theme, with the live blog's posts, to GitHub Pages, so it can be reviewed before it goes live. It holds no theme code: the workflow takes the theme from `master`.
+This branch publishes a preview of the Nova theme, with the live blog's posts, to GitHub Pages, so it can be reviewed before it goes live. It holds no theme code: the workflow takes the theme from `ref_2`.
 
 ## How it is built
 
 The [Demo workflow](.github/workflows/demo.yml) runs on every push to this branch:
 
-1. It starts a throwaway Ghost ([compose.yaml](compose.yaml)) with `master` as its theme.
+1. It starts a throwaway Ghost ([compose.yaml](compose.yaml)) with `ref_2` as its theme.
 2. It copies the live blog's public posts, pages, tags and writers into it with the theme's `dev/seed.mjs`.
 3. [snapshot.mjs](snapshot.mjs) saves every page as static HTML and publishes the result.
 
-To rebuild with the latest `master`, re-run the last run: `gh run rerun --repo decoded-cipher/nova <run id>`, or **Re-run all jobs** on the run's page in the Actions tab.
+To rebuild with the latest `ref_2`, re-run the last run: `gh run rerun --repo Amith-Abey-Stephen/nova <run id>`, or **Re-run all jobs** on the run's page in the Actions tab.
 
 ## What differs from the live blog
 
@@ -25,7 +25,7 @@ To rebuild with the latest `master`, re-run the last run: `gh run rerun --repo d
 Needs Docker and Node 22.
 
 ```sh
-git clone --depth 1 --branch master https://github.com/decoded-cipher/nova.git theme
+git clone --depth 1 --branch ref_2 https://github.com/Amith-Abey-Stephen/nova.git theme
 GHOST_URL=http://localhost:2369/nova/ docker compose up -d
 printf 'LOCAL_URL=http://localhost:2369/nova\n' > theme/dev/.env
 node --import ./origin.mjs theme/dev/seed.mjs
