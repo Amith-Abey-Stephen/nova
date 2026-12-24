@@ -2,35 +2,33 @@
 
 {{#post}}
 <article class="{{post_class}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}} data-post>
-    <div class="post-hero">
-        <header class="post-header">
-            <div class="post-tags">
-                {{#if primary_tag}}<a class="pill" href="{{primary_tag.url}}">{{primary_tag.name}}</a>{{/if}}
-                <span class="pill pill-outline pill-ml" lang="ml" hidden>മലയാളം</span>
-            </div>
-            <h1 class="post-title">{{title}}</h1>
-            {{#if custom_excerpt}}<p class="post-dek">{{custom_excerpt}}</p>{{/if}}
-            <div class="post-byline">
-                <span class="avatars avatars-lg">
-                    {{#foreach authors}}
-                        {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="xs"}}" alt="">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
-                    {{/foreach}}
-                </span>
-                <span class="post-byline-text">
-                    <span class="post-authors">{{authors separator=" & "}}</span>
-                    <span class="post-date"><time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time> · {{reading_time minute="1 min read" minutes="% min read"}}</span>
-                </span>
-            </div>
-        </header>
-        {{#if feature_image}}
-        <figure class="post-cover">
-            <img src="{{img_url feature_image size="l"}}"
-                srcset="{{img_url feature_image size="m"}} 720w, {{img_url feature_image size="l"}} 1200w, {{img_url feature_image size="xl"}} 2000w"
-                sizes="(max-width: 759px) 100vw, 720px"
-                alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}" fetchpriority="high">
-            {{#if feature_image_caption}}<figcaption>{{feature_image_caption}}</figcaption>{{/if}}
-        </figure>
-        {{/if}}
+    <div class="post-hero{{#unless feature_image}} no-cover{{/unless}}">
+        <div class="wrap post-hero-inner">
+            <header class="post-header">
+                <h1 class="post-title">{{title}}</h1>
+                {{#if custom_excerpt}}<p class="post-dek">{{custom_excerpt}}</p>{{/if}}
+                <div class="post-byline">
+                    <span class="avatars avatars-lg">
+                        {{#foreach authors}}
+                            {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="xs"}}" alt="">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
+                        {{/foreach}}
+                    </span>
+                    <span class="post-byline-text">
+                        <span class="post-authors">{{authors separator=" & "}}</span>
+                        <span class="post-date"><time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>, {{reading_time minute="1 min read" minutes="% min read"}}{{#if primary_tag}}, <a href="{{primary_tag.url}}">{{primary_tag.name}}</a>{{/if}}</span>
+                    </span>
+                </div>
+            </header>
+            {{#if feature_image}}
+            <figure class="post-cover">
+                <img src="{{img_url feature_image size="l"}}"
+                    srcset="{{img_url feature_image size="m"}} 720w, {{img_url feature_image size="l"}} 1200w, {{img_url feature_image size="xl"}} 2000w"
+                    sizes="(max-width: 1099px) 100vw, 560px"
+                    alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}" fetchpriority="high">
+                {{#if feature_image_caption}}<figcaption>{{feature_image_caption}}</figcaption>{{/if}}
+            </figure>
+            {{/if}}
+        </div>
     </div>
 
     <div class="post-body">
@@ -77,8 +75,8 @@
         {{#match slug "~^" "hash-series-"}}
             {{#get "posts" filter="tags:{{slug}}" order="published_at asc" limit="12" include="tags,authors" as |parts|}}
             <section class="wrap related" data-related-series>
-                <h2 class="section-title">More in this series</h2>
-                <div class="post-grid">
+                <h2 class="display-title">More in this series</h2>
+                <div class="card-row card-row--three">
                     {{#foreach parts}}{{#match id "!=" current.id}}{{> post-card}}{{/match}}{{/foreach}}
                 </div>
             </section>
@@ -89,22 +87,22 @@
 
 {{#if post.primary_tag}}
     {{!-- The posts just before and after this one in its topic, so each post shows a different set.
-         Newer first, then older, then the next newer ones to fill in at either end; CSS shows the first 4.
+         Newer first, then older, then the next newer ones to fill in at either end; CSS shows the first 3.
          The gets stay siblings in the post's context: a filter's {{…}} only resolves against the current context. --}}
     <section class="wrap related" data-related-topic>
-        <h2 class="section-title">More in {{post.primary_tag.name}}</h2>
-        <div class="post-grid">
+        <h2 class="display-title">More in {{post.primary_tag.name}}</h2>
+        <div class="card-row card-row--three">
             {{#get "posts" filter="primary_tag:{{post.primary_tag.slug}}+id:-{{post.id}}+published_at:>'{{post.published_at}}'" order="published_at asc" limit="2" include="tags,authors" as |newer|}}{{#foreach newer}}{{> post-card}}{{/foreach}}{{/get}}
             {{#get "posts" filter="primary_tag:{{post.primary_tag.slug}}+id:-{{post.id}}+published_at:<'{{post.published_at}}'" order="published_at desc" limit="4" include="tags,authors" as |older|}}{{#foreach older}}{{> post-card}}{{/foreach}}{{/get}}
             {{#get "posts" filter="primary_tag:{{post.primary_tag.slug}}+id:-{{post.id}}+published_at:>'{{post.published_at}}'" order="published_at asc" limit="2" page="2" include="tags,authors" as |later|}}{{#foreach later}}{{> post-card}}{{/foreach}}{{/get}}
         </div>
     </section>
 {{else}}
-    {{#get "posts" filter="id:-{{post.id}}" limit="4" include="tags,authors" as |related|}}
+    {{#get "posts" filter="id:-{{post.id}}" limit="3" include="tags,authors" as |related|}}
         {{#if related}}
         <section class="wrap related">
-            <h2 class="section-title">Latest posts</h2>
-            <div class="post-grid">
+            <h2 class="display-title">Latest posts</h2>
+            <div class="card-row card-row--three">
                 {{#foreach related}}{{> post-card}}{{/foreach}}
             </div>
         </section>
