@@ -1,24 +1,32 @@
-{{!-- Needs an author context with count.posts. No bio or location, so the cards in a row stay one size;
-     both are on the writer's own page. The name's link covers the card; the pills, icons and latest post sit above it.
-     The template holds the topic of each recent post; main.js shows the two that come up most. --}}
-<article class="writer-card">
-    {{#if profile_image}}<img class="avatar" src="{{img_url profile_image size="s"}}" alt="" loading="lazy">{{else}}<span class="avatar avatar-ini" data-initials="{{name}}"></span>{{/if}}
-    <div class="writer-card-text">
-        <h2 class="writer-card-name"><a href="{{url}}">{{name}}</a></h2>
-        <span class="writer-card-stats"><b>{{count.posts}}</b> {{#match count.posts 1}}post{{else}}posts{{/match}}{{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}} · since <b>{{date format="YYYY"}}</b>{{/foreach}}{{/get}}</span>
+{{!-- Needs an author context with count.posts. The photo fills the card and darkens into the colour of the topic the
+     writer posts in most; the arrow sits in the cut corner. The template lists the topic of each recent post, newest
+     first; main.js counts them, and until then the card has its latest post's topic. The year is that of
+     their first post. Bio and location are on the writer's own page. --}}
+{{#get "posts" filter="authors:{{slug}}" include="tags" limit="1" as |written|}}
+<article class="card writer-card"{{#foreach written}}{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}}{{/foreach}} data-writer-card>
+{{/get}}
+    <div class="card-link">
+        <div class="card-cover">
+            {{#if profile_image}}
+                <img src="{{img_url profile_image size="s"}}" alt="" loading="lazy" decoding="async">
+            {{else}}
+                <span class="cover-panel writer-initials" data-initials="{{name}}" aria-hidden="true"></span>
+            {{/if}}
+            <div class="writer-labels">
+                <span class="writer-label">{{plural count.posts empty="No posts" singular="% post" plural="% posts"}}</span>
+                {{#get "posts" filter="authors:{{slug}}" include="tags" limit="100" as |written|}}
+                {{#foreach written limit="1"}}{{#if primary_tag}}<span class="writer-topics"><span class="writer-label writer-topic" data-writer-topic>{{primary_tag.name}}</span></span>{{/if}}{{/foreach}}
+                <template data-writer-topics>{{#foreach written}}{{#primary_tag}}<i data-color="{{accent_color}}">{{name}}</i>{{/primary_tag}}{{/foreach}}</template>
+                {{/get}}
+            </div>
+        </div>
+        <div class="writer-info">
+            {{#get "posts" filter="authors:{{slug}}" order="published_at asc" limit="1" as |first|}}{{#foreach first}}<p class="writer-since">Since {{date format="YYYY"}}</p>{{/foreach}}{{/get}}
+            {{!-- Stands in for the count and the year on small screens, where the top row only has room for the topic. --}}
+            <p class="writer-since writer-posts">{{plural count.posts empty="No posts" singular="% post" plural="% posts"}}</p>
+            <h2 class="card-title"><a href="{{url}}">{{name}}</a></h2>
+            {{> social-icons}}
+        </div>
     </div>
-    <div class="writer-card-topics" data-writer-topics></div>
-    {{> social-icons}}
-    {{#get "posts" filter="authors:{{slug}}" include="tags" limit="100" as |posts|}}
-        {{#foreach posts limit="1"}}
-            <a class="writer-card-latest" href="{{url}}"{{#if primary_tag.accent_color}} style="--tag: {{primary_tag.accent_color}}"{{/if}}>
-                {{#if feature_image}}<img class="writer-card-latest-cover" src="{{img_url feature_image size="xs"}}" alt="" loading="lazy">{{else}}<span class="writer-card-latest-cover"></span>{{/if}}
-                <span class="writer-card-latest-text">
-                    <span class="writer-card-latest-title"{{#foreach tags}}{{#match slug "malayalam"}} lang="ml"{{/match}}{{/foreach}}>{{title}}</span>
-                    <span class="writer-card-latest-date">Latest · <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time></span>
-                </span>
-            </a>
-        {{/foreach}}
-        <template data-writer-topics-source>{{#foreach posts}}{{#primary_tag}}<a class="pill" href="{{url}}" data-slug="{{slug}}"{{#if accent_color}} style="--tag: {{accent_color}}"{{/if}}>{{name}}</a>{{/primary_tag}}{{/foreach}}</template>
-    {{/get}}
+    <a class="card-arrow" href="{{url}}" tabindex="-1" aria-hidden="true">{{> icons/arrow-up-right}}</a>
 </article>

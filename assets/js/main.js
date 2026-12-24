@@ -54,25 +54,35 @@
         });
     }
 
-    // Each writer card shows the two topics most of their posts are in; a tie goes to the more recent topic.
+    // Each writer card takes the name and colour of the topic most of their posts are in; a tie goes to the more recent.
+    // Their other topics are counted beside it ("+3").
     function writerTopics() {
-        document.querySelectorAll('[data-writer-topics]').forEach(function (slot) {
-            var source = slot.parentNode.querySelector('template[data-writer-topics-source]');
-            if (!source) return;
-            var seen = {};
-            var order = [];
-            Array.prototype.forEach.call(source.content.children, function (pill) {
-                var slug = pill.getAttribute('data-slug');
-                if (!seen[slug]) {
-                    seen[slug] = { pill: pill, count: 0 };
-                    order.push(slug);
-                }
-                seen[slug].count += 1;
+        document.querySelectorAll('[data-writer-card]').forEach(function (card) {
+            var source = card.querySelector('template[data-writer-topics]');
+            var label = card.querySelector('[data-writer-topic]');
+            if (!source || !label) return;
+            var topics = [];
+            Array.prototype.forEach.call(source.content.children, function (item) {
+                var known = topics.filter(function (topic) { return topic.name === item.textContent; })[0];
+                if (known) known.count++;
+                else topics.push({ name: item.textContent, color: item.getAttribute('data-color'), count: 1 });
             });
-            order.sort(function (a, b) { return seen[b].count - seen[a].count; });
-            order.slice(0, 2).forEach(function (slug) {
-                slot.appendChild(document.importNode(seen[slug].pill, true));
-            });
+            topics.sort(function (a, b) { return b.count - a.count; });
+            var top = topics.shift();
+            if (!top) return;
+            label.textContent = top.name;
+            if (top.color) card.style.setProperty('--tag', top.color);
+            else card.style.removeProperty('--tag');
+            if (!topics.length) return;
+
+            var more = document.createElement('span');
+            more.className = 'writer-label';
+            more.textContent = '+' + topics.length;
+            var hint = document.createElement('span');
+            hint.className = 'sr-only';
+            hint.textContent = topics.length === 1 ? ' more topic' : ' more topics';
+            more.appendChild(hint);
+            label.after(more);
         });
     }
 
@@ -1532,7 +1542,7 @@
     dedupeRelated();
     writerTopics();
     menu();
-    cutCards(document.querySelectorAll('[data-card]'));
+    cutCards(document.querySelectorAll('[data-card], [data-writer-card], [data-writer-blank]'));
     feed();
     explore();
     archive();

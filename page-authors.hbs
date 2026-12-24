@@ -1,11 +1,26 @@
 {{!< default}}
-{{!-- Used by the Ghost page with the slug "authors". Its title and Excerpt field are edited in the dashboard;
+{{!-- Used by the Ghost page with the slug "authors". Its title and Excerpt field are edited in the dashboard
+     (a line below stands in for an empty Excerpt);
      the page body is not shown, because the writer list below is built from live data. --}}
 
 {{#post}}
-<section class="wrap page-intro">
+<section class="wrap writers-intro">
+    {{!-- Decorative: the same people are in the cards below. --}}
+    <div class="writers-faces" aria-hidden="true">
+        {{#get "authors" limit="9" filter="profile_image:-null" include="count.posts" order="count.posts desc" as |faces|}}
+            {{#foreach faces}}{{#if count.posts}}<img src="{{img_url profile_image size="xs"}}" alt="">{{/if}}{{/foreach}}
+        {{/get}}
+    </div>
+    <p class="label">The people of Inovus Labs</p>
     <h1>{{title}}</h1>
-    {{#if custom_excerpt}}<p class="lead">{{custom_excerpt}}</p>{{/if}}
+    <p class="writers-lead">{{#if custom_excerpt}}{{custom_excerpt}}{{else}}Students, fellows and alumni, writing about what they build, what they learn and what keeps them up at night.{{/if}}</p>
+    {{!-- Live numbers. --}}
+    <dl class="writers-stats">
+        <div><dt>Writers</dt><dd>{{#get "authors" limit="1" as |people people_page|}}{{people_page.total}}{{/get}}</dd></div>
+        <div><dt>Posts published</dt><dd>{{#get "posts" limit="1" as |stories stories_page|}}{{stories_page.total}}{{/get}}</dd></div>
+        <div><dt>Topics covered</dt><dd>{{#get "tags" limit="1" filter="visibility:public+slug:-[project,tutorials,malayalam]" as |subjects subjects_page|}}{{subjects_page.total}}{{/get}}</dd></div>
+        <div><dt>Writing since</dt><dd>{{#get "posts" limit="1" order="published_at asc" as |first|}}{{#foreach first}}{{date format="YYYY"}}{{/foreach}}{{/get}}</dd></div>
+    </dl>
 </section>
 {{/post}}
 
@@ -18,5 +33,7 @@
         {{/get}}
     </div>
 </section>
+
+{{> write-for-us}}
 
 {{> subscribe}}
